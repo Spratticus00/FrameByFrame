@@ -1,0 +1,55 @@
+{
+  "name": "framebyframe",
+  "productName": "FrameByFrame",
+  "version": "0.1.0",
+  "description": "Stop motion studio for kids",
+  "author": {
+    "name": "FrameByFrame",
+    "email": "framebyframe@example.com"
+  },
+  "homepage": "https://github.com/Spratticus00/FrameByFrame",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "mac": "electron-builder --mac dmg --x64 --arm64 --publish never",
+    "mac-older": "electron-builder --mac dmg --x64 --publish never -c.electronVersion=22.3.27 -c.mac.minimumSystemVersion=10.13.0 -c.mac.artifactName=FrameByFrame-${version}-older-Mac.${ext}",
+    "win": "electron-builder --win nsis --x64 --publish never",
+    "linux": "electron-builder --linux AppImage deb --x64 --publish never"
+  },
+  "build": {
+    "appId": "app.framebyframe.studio",
+    "files": [
+      "main.js",
+      "app/**",
+      "build/icon.png"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "artifactName": "FrameByFrame-${version}-${os}-${arch}.${ext}",
+    "mac": {
+      "category": "public.app-category.video",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "extendInfo": {
+        "NSCameraUsageDescription": "FrameByFrame uses the camera to take the photos for your movie.",
+        "NSMicrophoneUsageDescription": "FrameByFrame uses the microphone to record voice-overs for your movie."
+      }
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false
+    },
+    "linux": {
+      "category": "AudioVideo",
+      "synopsis": "Stop motion studio for kids",
+      "executableName": "framebyframe"
+    },
+    "publish": null
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  }
+}

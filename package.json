@@ -1,0 +1,19 @@
+{
+  "name": "framebyframe",
+  "version": "0.1.0",
+  "description": "",
+  "scripts": {
+    "build": "node build.mjs && node -e \"fs.cpSync('app','desktop/app',{recursive:true})\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@fontsource/atkinson-hyperlegible": "^6.0.1",
+    "@fontsource/shantell-sans": "^6.0.2",
+    "@mediabunny/aac-encoder": "^1.66.8",
+    "esbuild": "^0.28.2",
+    "h264-mp4-encoder": "^2.0.0"
+  },
+  "private": "true"
+}
