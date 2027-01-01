@@ -14,7 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-latest, name: mac, run: 'npm run mac && npm run mac-older' }
+          - { os: macos-15-intel, name: mac, run: 'npm run mac && npm run mac-older' }
           - { os: windows-latest, name: windows, run: 'npm run win' }
           - { os: ubuntu-latest, name: linux, run: 'npm run linux' }
     runs-on: ${{ matrix.os }}
@@ -28,6 +28,16 @@ jobs:
       - run: ${{ matrix.run }}
         working-directory: desktop
         shell: bash
+      - name: Check that the app opens
+        working-directory: desktop
+        shell: bash
+        run: |
+          check() { echo "Opening $1"; "$@" & local id=$!; sleep 15; if kill -0 $id 2>/dev/null; then echo "Still open after 15 seconds"; kill $id || true; wait $id 2>/dev/null || true; else echo "It closed by itself"; exit 1; fi; }
+          case "$RUNNER_OS" in
+            macOS) for f in dist/*mac-x64.dmg dist/*older-Mac.dmg; do hdiutil attach -quiet -nobrowse -mountpoint /tmp/fbf "$f"; codesign --verify --deep /tmp/fbf/FrameByFrame.app && echo "Signature is whole"; check /tmp/fbf/FrameByFrame.app/Contents/MacOS/FrameByFrame; sleep 3; hdiutil detach -force /tmp/fbf; done ;;
+            Windows) check dist/win-unpacked/FrameByFrame.exe ;;
+            Linux) check xvfb-run -a dist/linux-unpacked/framebyframe --no-sandbox ;;
+          esac
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}
