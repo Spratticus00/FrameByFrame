@@ -1,8 +1,11 @@
-# Builds the installers. Push a tag such as v0.1.0 to publish them on the Releases page,
-# or press "Run workflow" on the Actions tab for a test build.
+# Builds the installers for every change to the app, so a broken build shows up early.
+# Publishing a release on GitHub (with a new tag such as v0.1.0) also puts the installers on that release.
 name: Installers
 on:
-  push: { tags: ['v*'] }
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths-ignore: ['**.md']
   workflow_dispatch:
 permissions: { contents: write }
 jobs:
@@ -41,5 +44,7 @@ jobs:
     steps:
       - uses: actions/download-artifact@v4
         with: { path: out, merge-multiple: true }
-      - run: gh release create "$GITHUB_REF_NAME" out/* --repo "$GITHUB_REPOSITORY" --title "FrameByFrame $GITHUB_REF_NAME" --generate-notes
-        env: { GH_TOKEN: '${{ github.token }}' }
+      - run: |
+          gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --title "FrameByFrame $GITHUB_REF_NAME" --generate-notes
+          gh release upload "$GITHUB_REF_NAME" out/* --clobber
+        env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }

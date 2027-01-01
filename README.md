@@ -27,9 +27,10 @@ The older-Mac version runs on Electron 22, the last version for macOS 10.13 and 
 ## Make a new release
 
 1. Change `version` in `desktop/package.json` and commit it.
-2. Push a matching tag, such as `v0.1.1`. GitHub builds every installer and puts them on the Releases page.
+2. On GitHub, open **Releases**, choose **Draft a new release**, type a matching new tag such as `v0.1.1`, and choose **Publish release**.
+3. GitHub builds every installer and adds them to that release. This takes several minutes.
 
-For a test build without a release, open the **Actions** tab, choose **Installers**, then **Run workflow**. The installers appear at the bottom of the finished run.
+Every change to the app also makes a test build. Open the **Actions** tab and choose the newest **Installers** run. The files are at the bottom.
 
 ## Work on the app
 
