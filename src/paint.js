@@ -94,7 +94,9 @@ function layer(list, W, H, u) {
   const c = (u.ink = sized(u.ink, W, H)).getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H);
   const mends = list.some(s => s.t === 'mend'); let w; if (mends) { u.whole = sized(u.whole, W, H); u.patch = sized(u.patch, W, H); w = u.whole.getContext('2d'); w.globalCompositeOperation = 'source-over'; w.clearRect(0, 0, W, H); }
   for (const s of list) {
-    if (s.t === 'page') { if (mends) { w.clearRect(0, 0, W, H); w.drawImage(u.ink, 0, 0); } }
+    if (s.x) { // a moved drawing brings the erasing that was done to it along, and that touches nothing else
+      const { x, ...bare } = s, own = u.own = u.own || {}; if (mends) { const k = x.map(v => v.t).lastIndexOf('page'); w.drawImage(layer([bare, ...x.filter((v, i) => i < k || v.t !== 'erase' && v.t !== 'mend')], W, H, own), 0, 0); } c.drawImage(layer([bare, ...x], W, H, own), 0, 0);
+    } else if (s.t === 'page') { if (mends) { w.clearRect(0, 0, W, H); w.drawImage(u.ink, 0, 0); } }
     else if (s.t === 'erase') brush(c, { ...s, t: 'back' }, W, H);
     else if (s.t === 'mend') {
       const m = u.patch.getContext('2d'); m.globalCompositeOperation = 'source-over'; m.clearRect(0, 0, W, H); brush(m, { ...s, t: 'out' }, W, H); m.globalCompositeOperation = 'source-in'; m.drawImage(u.whole, 0, 0);
@@ -108,7 +110,7 @@ function layer(list, W, H, u) {
 // so it looks the same at every size. It goes behind the lines around it and reaches a little under them, so no gap shows at their soft edges.
 // Fills marked `m` change the color of what is already there instead.
 function pour(c, s, W, H) {
-  c.save(); c.globalCompositeOperation = s.m ? 'source-atop' : 'destination-over'; c.fillStyle = s.c; c.beginPath();
+  c.save(); c.globalCompositeOperation = s.m ? 'source-atop' : s.o ? 'source-over' : 'destination-over'; c.fillStyle = s.c; c.beginPath();
   for (const r of s.r) { for (let i = 0; i < r.length; i += 2) c[i ? 'lineTo' : 'moveTo'](r[i] * W / 1e4, r[i + 1] * H / 1e4); c.closePath(); } c.fill('evenodd'); c.restore();
 }
 const pail = {};
@@ -125,15 +127,44 @@ export function bucket(list, x, y, a, color) {
     for (let j = l; j <= r; j++) { m[j] = 1; size++; } for (const o of [-W, W]) for (let j = l + o, on = false; j <= r + o && j >= 0 && j < W * H; j++) { const v = !m[j] && same(j); if (v && !on) todo.push(j); on = v; }
   }
   // Filling something that is already a fill: change that fill's color, or slip the new one in front of it but still behind the lines.
-  let spot = list.length, top = !clear;
+  let spot = list.length, top = !clear, over = false;
   if (!clear) for (let i = list.length - 1; i >= 0; i--) {
     const f = list[i]; if (f.t !== 'fill') continue; const e = read(list.map((s, j) => j === i ? { ...s, c: r0 + g0 + b0 > 380 ? '#000000' : '#ffffff' } : s)), moved = j => Math.abs(e[j] - d[j]) + Math.abs(e[j + 1] - d[j + 1]) + Math.abs(e[j + 2] - d[j + 2]) > 200; if (!moved(k)) continue;
     let both = 0, all = 0; for (let j = 0; j < m.length; j++) if (moved(j * 4)) { all++; if (m[j]) both++; }
-    if (both > size * .97) { if (both > all * .97) { f.c = color; return true; } top = !!f.m; spot = top ? i + 1 : i; } break;
+    if (both > size * .97) { if (both > all * .97) { f.c = color; return true; } top = !!f.m; over = !!f.o; spot = top || over ? i + 1 : i; } break;
   }
   for (let t = 0; t < (top ? 1 : 2); t++) { const q = m.slice(); for (let j = 0; j < m.length; j++) if (!m[j]) { const u = j % W; if (u && m[j - 1] || u < W - 1 && m[j + 1] || j >= W && m[j - W] || j < m.length - W && m[j + W]) q[j] = 1; } m = q; }
   const r = outline(m, W, H).map(q => q.flatMap(v => [Math.round(v[0] / W * 1e4), Math.round(v[1] / H * 1e4)])); if (!r.length) return false;
-  list.splice(spot, 0, { t: 'fill', c: color, s: 0, p: [x, y], r, ...(top ? { m: 1 } : {}) }); return true;
+  list.splice(spot, 0, { t: 'fill', c: color, s: 0, p: [x, y], r, ...(top ? { m: 1 } : over ? { o: 1 } : {}) }); return true;
+}
+// ---------- Selecting drawings ----------
+// Lines, stickers and fills are things that can be picked. Erasing, bringing back and recoloring are changes made to the things before them.
+const change = s => s.t === 'erase' || s.t === 'mend' || s.t === 'fill' && s.m, thing = s => s.t !== 'page' && !change(s), chosen = {};
+function reach(s, a) { // the box around a stroke, in picture heights
+  const b = [1e9, 1e9, -1e9, -1e9], add = (x, y, r) => { b[0] = Math.min(b[0], x - r); b[1] = Math.min(b[1], y - r); b[2] = Math.max(b[2], x + r); b[3] = Math.max(b[3], y + r); };
+  if (s.t === 'fill') s.r.forEach(r => { for (let i = 0; i < r.length; i += 2) add(r[i] * a / 1e4, r[i + 1] / 1e4, .004); }); else { const r = s.s * (s.t === 'laser' ? 3 : s.t === 'stamp' ? 1.5 : .8) + .004; for (let i = 0; i < s.p.length; i += 2) add(s.p[i] * a, s.p[i + 1], r); } return b;
+}
+// Finds everything in a drawing that the area touches or holds, going by what can be seen. area(g, W, H) paints the area.
+// Returns null or { rest, items, box }. items are ordered from back to front, each with the changes made to it since.
+export function gather(list, a, area) {
+  const H = 360, W = Math.round(H * a), k = canvas(W, H), g = k.getContext('2d', { willReadFrequently: true }); g.fillStyle = g.strokeStyle = '#000'; g.lineWidth = 2; g.lineJoin = g.lineCap = 'round'; area(g, W, H); const m = g.getImageData(0, 0, W, H).data;
+  if (!chosen.ink || chosen.ink.width !== W) { chosen.ink = canvas(W, H); chosen.ink.getContext('2d', { willReadFrequently: true }); }
+  const items = [], got = new Set(), box = [W, H, -1, -1];
+  list.forEach((s, i) => {
+    if (!thing(s)) return; const { x = [], ...bare } = s, later = list.slice(i + 1).filter(v => v.t === 'page' || change(v)), d = layer([bare, ...x, ...later], W, H, chosen).getContext('2d').getImageData(0, 0, W, H).data, b = [W, H, -1, -1]; let hit = 0, all = 0;
+    for (let y = 0, j = 3; y < H; y++) for (let q = 0; q < W; q++, j += 4) if (d[j] > 24) { all++; if (m[j] > 24) hit++; if (q < b[0]) b[0] = q; if (q > b[2]) b[2] = q; if (y < b[1]) b[1] = y; if (y > b[3]) b[3] = y; }
+    if (!hit) return; if (s.t === 'fill' && hit < all * .99 && s.r.some(r => r.some(v => v < 8 || v > 9992))) return; // a fill that runs to the edge of the picture is a backdrop, so touching it is not enough
+    const e = reach(bare, a), near = later.filter(v => { if (v.t === 'page') return true; const o = reach(v, a); return o[0] < e[2] && o[2] > e[0] && o[1] < e[3] && o[3] > e[1]; }), own = [...x, ...near], one = { ...bare, ...(own.some(v => v.t !== 'page') ? { x: own } : {}) };
+    got.add(s); if (s.t === 'fill' && !s.o) items.unshift({ ...one, o: 1 }); else items.push(one); // ordinary fills lie behind the lines
+    box[0] = Math.min(box[0], b[0]); box[1] = Math.min(box[1], b[1]); box[2] = Math.max(box[2], b[2] + 1); box[3] = Math.max(box[3], b[3] + 1);
+  });
+  return items.length ? { rest: list.filter(s => !got.has(s)), items: JSON.parse(JSON.stringify(items)), box: box.map(v => v / H) } : null;
+}
+// A stroke moved by dx, dy, made k times as big and turned by `deg`, all around the point cx, cy. Measured in picture heights.
+export function carry(s, a, { cx, cy, dx, dy, k, deg }) {
+  const t = deg * Math.PI / 180, c = Math.cos(t) * k, n = Math.sin(t) * k, go = (v, unit) => v.map((_, i) => { if (i % 2) return 0; const x = v[i] / unit * a - cx, y = v[i + 1] / unit - cy; return [(cx + dx + x * c - y * n) / a * unit, (cy + dy + x * n + y * c) * unit]; }).filter(Boolean).flat().map(x => unit > 1 ? Math.round(x) : +x.toFixed(5));
+  const o = { ...s, p: go(s.p, 1), s: +((s.s || 0) * k).toFixed(5) }; if (s.r && s.t === 'fill') o.r = s.r.map(r => go(r, 1e4)); if (s.t === 'stamp') { const r = ((Math.round((s.r || 0) + deg) + 180) % 360 + 360) % 360 - 180; if (r) o.r = r; else delete o.r; }
+  if (s.q) o.a = (((s.a || 0) + deg + 45) % 90 + 90) % 90 - 45; if (s.x) o.x = s.x.map(v => carry(v, a, { cx, cy, dx, dy, k, deg })); return o;
 }
 // Walks around the edges of a yes/no picture and returns loops with as few corners as still follow it closely.
 function outline(m, W, H) {

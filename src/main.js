@@ -32,12 +32,13 @@ const cur = () => stk ? stk.page : p.frames.find(f => f.id === sel);
 let shelf = [], stk = null;
 const known = list => (list || []).forEach(d => P.art.set(d.id, d));
 function openSticker(d) {
-  const a = p.w / p.h, list = d ? JSON.parse(JSON.stringify(d.strokes)).map(s => (s.p = s.p.map((v, i) => i % 2 ? v : .5 + (v - .5) * d.a / a), s.r && s.t === 'fill' && (s.r = s.r.map(q => q.map((v, i) => i % 2 ? v : Math.round(5000 + (v - 5000) * d.a / a)))), s)) : [];
-  stopPlay(); drawing.cur = drawing.hover = null; drawing.t = 'pen'; stk = { of: d || null, page: { id: 'sticker', kind: 'page', sticker: true, strokes: list }, last: JSON.stringify(list), undo: [], redo: [] }; tab = 'draw'; sheet();
+  const a = p.w / p.h, list = d ? JSON.parse(JSON.stringify(d.strokes)).map(function fitIn(s) { s.p = s.p.map((v, i) => i % 2 ? v : .5 + (v - .5) * d.a / a); if (s.t === 'fill') s.r = s.r.map(q => q.map((v, i) => i % 2 ? v : Math.round(5000 + (v - 5000) * d.a / a))); if (s.x) s.x = s.x.map(fitIn); return s; }) : [];
+  dropPick(); stopPlay(); drawing.cur = drawing.hover = null; drawing.t = 'pen'; stk = { of: d || null, page: { id: 'sticker', kind: 'page', sticker: true, strokes: list }, last: JSON.stringify(list), undo: [], redo: [] }; tab = 'draw'; sheet();
   tip(d ? '' : 'Draw your sticker. The checkered part stays see-through.', null, 8000);
 }
 function sheet() { ['bMore', 'bMovies', 'bExport', 'bSave', 'saves', 'name', 'dock'].forEach(i => $(i).inert = !!stk); document.querySelector('footer').inert = !!stk; document.body.classList.toggle('stk', !!stk); dirty = true; panel(); refresh(); }
 async function keepSticker() {
+  dropPick();
   const a = p.w / p.h, list = stk.page.strokes, box = P.artBox(list, a); if (!box) return tip('Draw something first.');
   const d = { id: 'my' + uid(), a, strokes: prune(list, a), box }, i = stk.of ? shelf.findIndex(x => x.id === stk.of.id) : -1; known([d]); i < 0 ? shelf.push(d) : shelf[i] = d; // stickers already placed keep their old look
   stk = null; drawing.t = 'stamp'; drawing.id = d.id; drawing.scale = 100; drawing.turn = 0; sheet(); tip('Sticker saved. Click the picture to place it.');
@@ -59,13 +60,14 @@ function commit(blobs) {
   const r = save(blobs); refresh(); return r;
 }
 function travel(from, to) {
+  dropPick();
   if (stk) { const [a, b] = from === undo ? [stk.undo, stk.redo] : [stk.redo, stk.undo]; if (!a.length) return; b.push(stk.last); stk.last = a.pop(); stk.page.strokes = JSON.parse(stk.last); dirty = true; panel(); return refresh(); }
   if (!from.length || playing) return; to.push(last); last = from.pop(); const was = p.frames.indexOf(cur());
   [p.frames, p.fps, p.insertAt, p.w, p.h, p.plate, p.smart, p.paper, p.clips, p.line] = JSON.parse(last); if (!clip()) clipId = null;
   if (!cur()) sel = flip() ? p.frames[Math.max(0, Math.min(was, p.frames.length - 1))].id : null; layout(); save(); refresh(); panel();
 }
 async function load(q) {
-  stopPlay(); p = q; const all = p.clips || [], fits_ = all.filter(c => c.key || FX[c.fx]), lost = all.length - fits_.length; p.clips = fits_; p.saves = p.saves || []; clipId = null; fits_.forEach(c => { if (c.fx === 'fart' && c.name === 'Reverb fart') c.name = FX.fart[0]; }); /* its name before there were three */ known(Object.values(p.art || {})); toy.green = !!p.gs; sel = null; undo = []; redo = []; LS.set('last', p.id); drawing.cur = null; tip('');
+  if (p) dropPick(); stopPlay(); p = q; const all = p.clips || [], fits_ = all.filter(c => c.key || FX[c.fx]), lost = all.length - fits_.length; p.clips = fits_; p.saves = p.saves || []; clipId = null; fits_.forEach(c => { if (c.fx === 'fart' && c.name === 'Reverb fart') c.name = FX.fart[0]; }); /* its name before there were three */ known(Object.values(p.art || {})); toy.green = !!p.gs; sel = null; undo = []; redo = []; LS.set('last', p.id); drawing.cur = null; tip('');
   if (flip()) { cam.off(); if (!p.frames.length) p.frames.push(page()); sel = p.frames[p.frames.length - 1].id; tab = 'draw'; drawing.t = 'pen'; drawing.c = '#111111'; if (p.frames.length === 1) tip('Draw something, then press the red button for a new page.', null, 9000); }
   else { if (tab === 'draw') tab = null; if (cam.state === 'off' && LS.get('camOn') && !__PREVIEW__) cam.start(undefined, true); }
   document.body.classList.toggle('flip', flip()); last = snap(); $('name').value = p.name; pics.clear(); layout(); refresh(); panel();
@@ -81,7 +83,7 @@ const print = () => { const s = last.slice(0, -JSON.stringify(p.line || null).le
 const inLine = pre => p.saves.filter(v => v.n.startsWith(pre) && !v.n.slice(pre.length).includes('.')).map(v => +v.n.slice(pre.length));
 const byName = (a, b) => { const x = a.n.split('.'), y = b.n.split('.'); for (let i = 0; i < Math.min(x.length, y.length); i++) if (x[i] !== y[i]) return x[i] - y[i]; return x.length - y.length; };
 async function makeSave() {
-  if (stk || busy || drawing.cur) return; if (playing) { const v = playing.voice; stopPlay(); if (v) await v.done; } if (!p.frames.length) return tip('Add something to your movie first, then save it.');
+  if (stk || busy || drawing.cur) return; settle(); if (playing) { const v = playing.voice; stopPlay(); if (v) await v.done; } if (!p.frames.length) return tip('Add something to your movie first, then save it.');
   commit(); const l = line(), n = l.pre + (Math.max(0, ...inLine(l.pre)) + 1), k = p.id + '/' + uid(), blob = new Blob([JSON.stringify({ s: JSON.parse(last), gs: p.gs || null })]);
   const keep_ = new Set(p.kept || []), all = store.used({ ...p, saves: [], kept: [] }); all.forEach(x => { if (!x.endsWith('~')) keep_.add(x); }); p.kept = [...keep_];
   p.saves.push({ n, k, t: Date.now(), h: print(), l: l.id }); mem.set(k, blob); savesUI(); const ok = await save({ [k]: blob }); if (ok) mem.delete(k);
@@ -129,8 +131,8 @@ function layout() {
 }
 new ResizeObserver(() => p && layout()).observe($('box'));
 let ghostC, liveC, ghostKey = '';
-function loop() {
-  requestAnimationFrame(loop); if (!p || document.hidden) return;
+function loop() { requestAnimationFrame(loop); if (!p || document.hidden) return; const fresh_ = dirty; scene_(); if (fresh_ && !playing && cur()) showPick(stage.width, stage.height); }
+function scene_() {
   const W = stage.width, H = stage.height;
   if (playing) return playTick(W, H);
   const f = cur();
@@ -191,16 +193,17 @@ function aim(scale, turn) {
 // One tap turns one degree. Holding the key starts slowly, then speeds up over about two seconds.
 let spin = null;
 function startSpin(dir, key) {
-  stopSpin(); aim(drawing.scale, drawing.turn + dir); const me = spin = { key, t0: performance.now() + 280, last: 0, part: 0 };
+  stopSpin(); spinBy(dir); const me = spin = { key, t0: performance.now() + 280, last: 0, part: 0 };
   const go = now => {
-    if (spin !== me) return; if (!aiming()) return stopSpin();
-    const held = (now - me.t0) / 1000; if (held > 0) { me.part += (20 + 200 * Math.min(1, held / 2) ** 2) * Math.min(.05, held - me.last); me.last = held; const n = Math.floor(me.part); if (n) { me.part -= n; aim(drawing.scale, drawing.turn + dir * n); } }
+    if (spin !== me) return; if (!aiming() && !picked()) return stopSpin();
+    const held = (now - me.t0) / 1000; if (held > 0) { me.part += (20 + 200 * Math.min(1, held / 2) ** 2) * Math.min(.05, held - me.last); me.last = held; const n = Math.floor(me.part); if (n) { me.part -= n; spinBy(dir * n); } }
     requestAnimationFrame(go);
   }; requestAnimationFrame(go);
 }
 const stopSpin = () => { spin = null; };
+const spinBy = n => picked() ? shape_({ deg: pick.deg + n }) : aim(drawing.scale, drawing.turn + n);
 addEventListener('keyup', e => { if (spin && e.key === spin.key) stopSpin(); }); addEventListener('blur', stopSpin);
-stage.addEventListener('wheel', e => { if (!aiming()) return; e.preventDefault(); const d = P.clamp(e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 100 : 1) * (e.ctrlKey ? 8 : 1), -240, 240); aim(drawing.scale * Math.exp(-d * .001), drawing.turn); }, { passive: false });
+stage.addEventListener('wheel', e => { const on = picked(); if (!aiming() && !on) return; e.preventDefault(); const d = P.clamp(e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 100 : 1) * (e.ctrlKey ? 8 : 1), -240, 240); if (on) shape_({ k: pick.k * Math.exp(-d * .001) }); else aim(drawing.scale * Math.exp(-d * .001), drawing.turn); }, { passive: false });
 function carrying(W, H, f) { if (dropper || drawing.t !== 'stamp' || !drawing.hover || drawing.cur || !canDraw(f)) return; const s = stampOf(...drawing.hover); if (s) { sg.globalAlpha = .55; P.strokes(sg, [s], W, H); sg.globalAlpha = 1; } }
 // Copies the last page's drawing onto a page nobody has drawn on yet.
 function fill(f) {
@@ -257,7 +260,7 @@ async function shoot() {
   catch (e) { console.error(e); tip('That photo did not work. Try again.'); }
   busy = false;
 }
-function newPage(end) { if (drawing.cur || stk) return; picks.clear(); flick(); const i = end || !cur() ? p.frames.length : p.frames.indexOf(cur()) + 1, n = page();
+function newPage(end) { if (drawing.cur || stk) return; dropPick(); picks.clear(); flick(); const i = end || !cur() ? p.frames.length : p.frames.indexOf(cur()) + 1, n = page();
   // A new page starts with everything from the page before it. Rub out what moves: the ghost still shows where it was.
   p.frames.splice(i, 0, n); if (!LS_.carry) n.blank = true; else fill(n); sel = n.id; commit(); dirty = true; panel(); scrollTo(i); tip(p.frames.length === 2 ? LS_.carry ? 'Your drawing is copied over. Erase the part that moves and draw it in its new place.' : 'The faded ghost shows your last page. Draw it again, moved a little.' : '', null, 8000); }
 async function importPhotos(files) {
@@ -290,7 +293,7 @@ function pickFrame(id, e) {
   anchor = id; select(id, false, true);
 }
 function pickAll() { if (!p.frames.length || stk) return; if (!sel) sel = p.frames[p.frames.length - 1].id; picks.clear(); p.frames.forEach(f => picks.add(f.id)); select(sel, false, true); }
-function select(id, keepPanel, keepPicks) { if (id == null && flip()) return; if (playing) stopPlay(); if (!keepPicks) { picks.clear(); anchor = id; } sel = id; clipId = null; dirty = true; drawing.cur = null; tip(''); if (flip() && fill(cur())) commit(); refresh(); if (!keepPanel && tab && tab !== 'camera') panel(); $('ring').hidden = true; }
+function select(id, keepPanel, keepPicks) { if (id == null && flip()) return; dropPick(); if (playing) stopPlay(); if (!keepPicks) { picks.clear(); anchor = id; } sel = id; clipId = null; dirty = true; drawing.cur = null; tip(''); if (flip() && fill(cur())) commit(); refresh(); if (!keepPanel && tab && tab !== 'camera') panel(); $('ring').hidden = true; }
 function step(d) { if (flip() && d > 0 && cur() === p.frames[p.frames.length - 1]) return newPage(); const order = p.frames.map(f => f.id); if (!flip()) order.splice(at(), 0, null); const i = order.indexOf(sel) + d; if (i >= 0 && i < order.length) { select(order[i]); scrollTo(i); } }
 const putBack = n => `Deleted${n > 1 ? ` ${n} frames` : ''}. ${mac ? '⌘Z' : 'Ctrl+Z'} brings ${n > 1 ? 'them' : 'it'} back.`;
 function removeFrame() {
@@ -551,7 +554,7 @@ const clock = () => performance.now() / 1000;
 // from: seconds into the movie. o.voice holds a voice-over recording that runs alongside.
 async function play(from = 0, o = {}) {
   if (playing) return halt(); if (!p.frames.length || busy) return;
-  hush(); const pl = plan(), first = Math.max(0, pl.t.findIndex(x => x[2] + x[3] > from + 1e-6)), run = playing = { pl, i: -1, wait: true, base: from, ...o }; refresh(); if (!o.voice) tip('');
+  hush(); dropPick(); const pl = plan(), first = Math.max(0, pl.t.findIndex(x => x[2] + x[3] > from + 1e-6)), run = playing = { pl, i: -1, wait: true, base: from, ...o }; refresh(); if (!o.voice) tip('');
   const items = o.voice && !LS_.hear ? [] : await clipItems(); await Promise.all(pl.t.slice(first, first + 8).map(x => need(p.frames[x[0]]))); if (playing !== run) return;
   if (items.length) { try { await wake(); } catch (e) { console.warn('speakers', e); } if (playing !== run) return; }
   if (o.voice) { paintFrame(sg, stage.width, stage.height, p.frames[pl.t[first][0]], pl.t[first][1]); if (!await o.voice.countIn(run)) return; }
@@ -691,8 +694,8 @@ const PANELS = {
     return [head(editing ? (d.kind === 'title' ? 'Title' : 'Credits') : 'Titles'), cards];
   },
   draw() {
-    const f = cur(), D = drawing; if (!f) return [head('Draw'), h('p', {}, 'Take a photo first, or click one below. Then draw right on it.')]; const pg = f.kind === 'page', tools = [['pen', 'Pen'], ['laser', 'Laser'], ['fill', 'Fill'], ...(stk ? [] : [['stamp', 'Stickers']]), ['erase', 'Eraser']];
-    const kit = [choose(tools, D.t, v => { D.t = v; sure = ''; panel(); refresh(); }), D.t === 'stamp' ? stickerUI() : D.t === 'fill' ? [swatches(), h('p', { className: 's' }, 'Click inside a closed shape to fill it. If the color spills out, undo it and close the gap in the line.')] : D.t === 'erase' ? brushUI([['erase', 'Erase'], ['mend', 'Bring back']], 'rub', 'rubSize', 'Show erased area in red')
+    const f = cur(), D = drawing; if (!f) return [head('Draw'), h('p', {}, 'Take a photo first, or click one below. Then draw right on it.')]; const pg = f.kind === 'page', tools = [['pen', 'Pen'], ['laser', 'Laser'], ['fill', 'Fill'], ...(stk ? [] : [['stamp', 'Stickers']]), ['erase', 'Eraser'], ['select', 'Select']];
+    const kit = [choose(tools, D.t, v => { dropPick(); D.t = v; sure = ''; dirty = true; panel(); refresh(); }), D.t === 'select' ? pickUI() : D.t === 'stamp' ? stickerUI() : D.t === 'fill' ? [swatches(), h('p', { className: 's' }, 'Click inside a closed shape to fill it. If the color spills out, undo it and close the gap in the line.')] : D.t === 'erase' ? brushUI([['erase', 'Erase'], ['mend', 'Bring back']], 'rub', 'rubSize', 'Show erased area in red')
       : [swatches(), field('Size', h('input', { type: 'range', min: 1, max: 100, value: D.size, oninput: e => D.size = +e.target.value })), ...smoothing()]].flat();
     if (stk) return [h('h2', {}, stk.of ? 'Change sticker' : 'New sticker'), h('div', { className: 'row' }, btn('Save sticker', keepSticker, 'star', { className: 'go' }), btn('Cancel', () => { stk = null; drawing.t = 'stamp'; sheet(); tip(''); }, 'x')), ...kit, h('div', { className: 'row' }, btn('Undo', () => travel(undo, redo), 'undo'), btn('Clear drawing', () => { f.strokes = []; commit(); panel(); }, 'trash', { disabled: !f.strokes.length }))];
     return [head('Draw'), ...kit,
@@ -749,12 +752,12 @@ const PANELS = {
   },
 };
 // ---------- Drawing and picking on the stage ----------
-const drawing = { t: 'pen', c: '#e5432a', size: 25, id: '', scale: 100, turn: 0, hover: null, trace: true, cur: null, mode: 'out', rub: 'erase', rubSize: 25, outSize: 30, soft: 0, shape: 'round', angle: 0, tint: false };
+const drawing = { t: 'pen', pick: 'box', c: '#e5432a', size: 25, id: '', scale: 100, turn: 0, hover: null, trace: true, cur: null, mode: 'out', rub: 'erase', rubSize: 25, outSize: 30, soft: 0, shape: 'round', angle: 0, tint: false };
 const canDraw = f => !!f && tab !== 'out' && (tab === 'draw' || f.kind === 'page');
 const rubbing = () => tab === 'out' || drawing.t === 'erase';
 const brushOf = () => rubbing() ? .008 + ((tab === 'out' ? drawing.outSize : drawing.rubSize) / 100) ** 1.6 * .3 : .004 + (drawing.size / 100) ** 1.6 * .12;
 // A ring under the pointer shows how big the brush is.
-stage.addEventListener('pointermove', e => { const r = $('ring'), on = $('wrap').className === 'draw' && !(tab !== 'out' && /stamp|fill/.test(drawing.t)) && !playing; r.hidden = !on; if (on) { const b = stage.getBoundingClientRect(), d = Math.max(4, brushOf() * b.height); r.className = rubbing() && drawing.shape === 'square' ? 'sq' : ''; r.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - b.left - d / 2}px;top:${e.clientY - b.top - d / 2}px;transform:rotate(${r.className ? drawing.angle : 0}deg)`; } });
+stage.addEventListener('pointermove', e => { const r = $('ring'), on = $('wrap').className === 'draw' && !(tab !== 'out' && /stamp|fill|select/.test(drawing.t)) && !playing; r.hidden = !on; if (on) { const b = stage.getBoundingClientRect(), d = Math.max(4, brushOf() * b.height); r.className = rubbing() && drawing.shape === 'square' ? 'sq' : ''; r.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - b.left - d / 2}px;top:${e.clientY - b.top - d / 2}px;transform:rotate(${r.className ? drawing.angle : 0}deg)`; } });
 // A square looks the same every quarter turn, so its angle runs from -45 to 45.
 function turnSquare(a) { drawing.angle = ((Math.round(a) + 45) % 90 + 90) % 90 - 45; if ($('sqTurn')) { $('sqTurn').value = drawing.angle; $('sqV').textContent = drawing.angle + '°'; } if ($('ring').className) $('ring').style.transform = `rotate(${drawing.angle}deg)`; }
 let scrolled = 0; // about 5 degrees a notch; a slow trackpad scroll adds up to single degrees
@@ -771,6 +774,7 @@ stage.addEventListener('pointerdown', e => {
   if (f && tab === 'out' && f.kind === 'photo' && (f.plate || p.plate)) {
     e.preventDefault(); stage.setPointerCapture(e.pointerId); pic((f.plate || p.plate) + '~'); drawing.cur = { t: drawing.mode, s: +brushOf().toFixed(5), f: drawing.soft / 100, ...(drawing.shape === 'square' ? { q: 1, a: drawing.angle } : {}), p: [x, y] }; dirty = true;
   } else if (canDraw(f)) { tip(''); if (drawing.t === 'stamp' && !P.art.has(drawing.id)) return tip(shelf.length ? 'Choose a sticker first.' : 'Make a sticker first.');
+    if (drawing.t === 'select') { e.preventDefault(); stage.setPointerCapture(e.pointerId); return startPick(e, x, y); }
     if (drawing.t === 'fill') { e.preventDefault(); const n = (stk ? [f] : each()).filter(q => P.bucket(q.strokes = q.strokes || [], x, y, p.w / p.h, drawing.c)).length; if (n) { commit(); dirty = true; if (tab === 'draw') panel(); } return; } // every highlighted frame is filled by its own drawing
     e.preventDefault(); stage.setPointerCapture(e.pointerId); const D = drawing, s = brushOf();
     if (D.t === 'stamp') { p.art = p.art || {}; p.art[D.id] = P.art.get(D.id); D.cur = stampOf(x, y); return dirty = true; } // the movie keeps its own copy, so it still works if the sticker is deleted
@@ -793,6 +797,55 @@ const lift = e => { toy.grab = null; const f = cur(), c = drawing.cur; if (!c) r
   if (c.t === 'out' || c.t === 'back') { const l = each('photo'); l.forEach(x => { x.plate = x.plate || p.plate; x.fit = x.fit || fits.get(fitKey(x)); (x.out = x.out || []).push(own()); }); commit(); dirty = true; if (p.smart !== false) (async () => { for (const x of l) if (!x.fit) await matchUp(x); })(); if (f.out.length === 1) panel(); }
   else { (stk ? [f] : each()).forEach(x => (x.strokes = x.strokes || []).push(own())); commit(); dirty = true; if (tab === 'draw' && f.strokes.length === 1) panel(); } };
 stage.addEventListener('pointerup', lift); stage.addEventListener('pointercancel', lift);
+
+// ---------- Selecting drawings and stickers ----------
+// `pick` is the selection: for each highlighted frame, the drawings taken out of it and the ones left. The middle is cx, cy; dx, dy, k (size) and deg (turn) say how it has been changed.
+// Nothing in the drawing changes until the selection is first moved, resized or turned. After that the drawings are ordinary strokes again, on top of the rest.
+let pick = null, rope = null; // rope is the box or line being drawn
+const pickKey = () => group().map(f => f.id).join(), picked = () => pick && !playing && drawing.t === 'select' && pick.f === cur() && canDraw(pick.f) && pick.key === pickKey() && pick.sets.every(s => s.f.strokes === s.now) ? pick : null;
+function settle() { if (pick && pick.wait) { clearTimeout(pick.wait); pick.wait = 0; commit(); } }
+function dropPick() { settle(); rope = null; if (pick) { pick = null; dirty = true; } stage.style.cursor = ''; }
+function shape_(v) {
+  const o = picked(), a = p.w / p.h; if (!o) return; Object.assign(o, v); o.k = P.clamp(o.k, .05, 10); o.deg = ((Math.round(o.deg) + 180) % 360 + 360) % 360 - 180; o.dx = P.clamp(o.dx, -o.cx, a - o.cx); o.dy = P.clamp(o.dy, -o.cy, 1 - o.cy); // the middle stays in the picture, so it can't get lost
+  o.sets.forEach(s => s.f.strokes = s.now = [...s.rest, ...s.items.map(x => P.carry(x, a, o))]); dirty = true; clearTimeout(o.wait); o.wait = setTimeout(() => { if (rope || o.held) { o.wait = setTimeout(settle, 400); return; } settle(); }, 400);
+  if ($('pkSize')) { $('pkSize').value = Math.log2(o.k); $('pkTurn').value = o.deg; $('pkSizeV').textContent = Math.round(o.k * 100) + '%'; $('pkTurnV').textContent = o.deg + '°'; }
+}
+function inPick(x, y) { const o = picked(); if (!o) return false; const t = -o.deg * Math.PI / 180, u = x * p.w / p.h - o.cx - o.dx, v = y - o.cy - o.dy; return Math.abs(u * Math.cos(t) - v * Math.sin(t)) < o.hw * o.k + .02 && Math.abs(u * Math.sin(t) + v * Math.cos(t)) < o.hh * o.k + .02; }
+function startPick(e, x, y) { tip(''); if (inPick(x, y)) pick.held = [x, y, pick.dx, pick.dy]; else { const had = pick; dropPick(); rope = { free: drawing.pick === 'free', p: [[x, y]] }; if (had) panel(); } dirty = true; }
+stage.addEventListener('pointermove', e => {
+  if (drawing.t !== 'select') return; const [x, y] = spot(e), o = picked(); if (o && o.held) return shape_({ dx: o.held[2] + (x - o.held[0]) * p.w / p.h, dy: o.held[3] + y - o.held[1] });
+  if (rope) { if (rope.free) (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e]).forEach(v => { const q = spot(v), l = rope.p[rope.p.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) > .002) rope.p.push(q); }); else { let X = x, Y = y; if (e.shiftKey) { const a = p.w / p.h, [u, v] = rope.p[0], n = Math.min(Math.max(Math.abs(x - u) * a, Math.abs(y - v)), (x < u ? u : 1 - u) * a, y < v ? v : 1 - v); X = u + Math.sign(x - u || 1) * n / a; Y = v + Math.sign(y - v || 1) * n; } rope.p[1] = [X, Y]; } dirty = true; return; } // Shift makes a square
+  stage.style.cursor = inPick(x, y) ? 'move' : '';
+});
+// The closed parts of a freeform line: the whole of it if its ends nearly meet, and every loop where it crosses itself.
+function loops(l, a) {
+  const q = l.map(([x, y]) => [x * a, y]), n = q.length, out = [], far = Math.hypot(Math.max(...q.map(v => v[0])) - Math.min(...q.map(v => v[0])), Math.max(...q.map(v => v[1])) - Math.min(...q.map(v => v[1]))), turn = (o, b, c) => (b[0] - o[0]) * (c[1] - o[1]) - (b[1] - o[1]) * (c[0] - o[0]);
+  if (n > 2 && Math.hypot(q[0][0] - q[n - 1][0], q[0][1] - q[n - 1][1]) < Math.max(.03, far * .15)) out.push(l);
+  for (let i = 0; i < n - 3; i++) for (let j = i + 2; j < n - 1; j++) if (turn(q[i], q[i + 1], q[j]) * turn(q[i], q[i + 1], q[j + 1]) < 0 && turn(q[j], q[j + 1], q[i]) * turn(q[j], q[j + 1], q[i + 1]) < 0) out.push(l.slice(i + 1, j + 1)); return out;
+}
+const endPick = e => {
+  if (pick && pick.held) { pick.held = null; return settle(); } if (!rope) return; const r = rope; rope = null; dirty = true; if (e.type !== 'pointerup' || r.p.length < 2) return;
+  const f = cur(), a = p.w / p.h, area = (g, W, H) => { const path = l => { g.beginPath(); l.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x * W, y * H)); }; if (!r.free) { const [[x, y], [u, v]] = r.p; path([[x, y], [u, y], [u, v], [x, v], [x, y]]); g.fill(); g.stroke(); return; } path(r.p); g.stroke(); loops(r.p, a).slice(0, 200).forEach(l => { path(l); g.fill(); }); };
+  if (!canDraw(f)) return; const sets = [], all = stk ? [f] : each(); let box; for (const x of all) { const t = x.strokes && x.strokes.length && P.gather(x.strokes, a, area); if (t) { sets.push({ f: x, rest: t.rest, items: t.items, now: x.strokes }); if (!box || x === f) box = t.box; } }
+  if (!sets.length) { tip('No drawings or stickers there.', null, 2500); return; }
+  pick = { f, key: pickKey(), sets, cx: (box[0] + box[2]) / 2, cy: (box[1] + box[3]) / 2, hw: (box[2] - box[0]) / 2, hh: (box[3] - box[1]) / 2, dx: 0, dy: 0, k: 1, deg: 0, held: null, wait: 0 }; stage.style.cursor = 'move'; panel();
+};
+stage.addEventListener('pointerup', endPick); stage.addEventListener('pointercancel', endPick);
+function erasePick() { const o = picked(); if (!o) return; clearTimeout(o.wait); o.sets.forEach(s => { s.f.strokes = s.rest; if (s.f.kind === 'page' && !s.rest.length) s.f.blank = true; }); pick = null; stage.style.cursor = ''; commit(); dirty = true; panel(); tip(`Deleted. ${mac ? '⌘Z' : 'Ctrl+Z'} brings it back.`, null, 2500); }
+// The dashed outline is only on the screen, never in the movie.
+function showPick(W, H) {
+  const o = picked(); if (!o && !rope) return; sg.save(); sg.lineJoin = 'round'; sg.beginPath();
+  if (rope) { const l = rope.p; if (rope.free) l.forEach(([x, y], i) => sg[i ? 'lineTo' : 'moveTo'](x * W, y * H)); else if (l[1]) sg.rect(l[0][0] * W, l[0][1] * H, (l[1][0] - l[0][0]) * W, (l[1][1] - l[0][1]) * H); }
+  else { const g = 6, t = o.deg * Math.PI / 180; sg.translate((o.cx + o.dx) * H, (o.cy + o.dy) * H); sg.rotate(t); sg.rect(-o.hw * o.k * H - g, -o.hh * o.k * H - g, o.hw * o.k * H * 2 + g * 2, o.hh * o.k * H * 2 + g * 2); }
+  const w = W / stage.getBoundingClientRect().width || 1; sg.lineWidth = 3 * w; sg.strokeStyle = '#000'; sg.stroke(); sg.lineWidth = 1.5 * w; sg.strokeStyle = '#fff'; sg.setLineDash([7 * w, 5 * w]); sg.stroke(); sg.restore();
+}
+function pickUI() {
+  const o = picked(), D = drawing; return [choose([['box', 'Box'], ['free', 'Freeform']], D.pick, v => { D.pick = v; dropPick(); panel(); }),
+    !o ? h('p', { className: 's' }, D.pick === 'free' ? 'Draw a line through the drawings or stickers you want, or draw a loop around them.' : 'Drag a box over the drawings or stickers you want. Touching them is enough. Hold Shift for a square.')
+      : [h('p', { className: 's' }, 'Drag it to move it. Scroll to change the size and press the left or right arrow to turn it.'),
+        ...[['Size', 'pkSize', Math.log2(.05), Math.log2(10), Math.log2(o.k), Math.round(o.k * 100) + '%', v => shape_({ k: 2 ** v })], ['Turn', 'pkTurn', -180, 180, o.deg, o.deg + '°', v => shape_({ deg: v })]].map(([l, id, min, max, value, text, fn]) => h('label', { className: 'f' }, h('span', { className: 'val' }, l, h('b', { id: id + 'V' }, text)), h('input', { type: 'range', id, min, max, step: id === 'pkSize' ? 'any' : 1, value, oninput: e => fn(+e.target.value) }))),
+        h('div', { className: 'row' }, btn('Done', () => { dropPick(); panel(); }, 'x'), btn('Delete', erasePick, 'trash'))]].flat();
+}
 
 // ---------- Dialogs ----------
 const dlg = $('dlg'); let dlgClosed = null;
@@ -869,7 +922,7 @@ async function render(size) {
   } catch (e) { console.error(e); if (!stop) dialog([dhead('The movie did not finish'), h('p', {}, 'Your photos are safe. Try the Medium size, or close other programs and try again.'), btn('Try again', exportCard, 'film')]); }
 }
 async function moviesCard() {
-  stopPlay(); await saving; let all = []; try { all = (await store.list()).sort((a, b) => b.modified - a.modified); } catch (e) { }
+  dropPick(); stopPlay(); await saving; let all = []; try { all = (await store.list()).sort((a, b) => b.modified - a.modified); } catch (e) { }
   const rows = all.map(m => {
     const c = P.canvas(192, 108), f = m.frames.find(x => x.kind === 'photo') || m.frames[0]; if (f) (async () => { const b = f.img && await getBlob(f.img + '~'), im = b && await createImageBitmap(b); P.frame(c.getContext('2d'), 192, 108, { ...f, gs: null, out: [], strokes: f.kind === 'page' ? f.strokes : [] }, im); })().catch(() => { });
     const row = h('div', {}, c, h('span', { className: 'w' }, h('b', {}, m.name), h('small', {}, `${m.mode === 'flip' ? 'Flipbook, ' : ''}${m.frames.length} ${m.mode === 'flip' ? 'page' : 'picture'}${m.frames.length === 1 ? '' : 's'}, ${new Date(m.modified).toLocaleDateString()}`)), m.id === p.id ? h('span', {}, 'Open now') : btn('Open', () => { load(m); dlg.close(); }),
@@ -924,7 +977,8 @@ addEventListener('click', e => { if (!keys && e.detail && !dlg.open) { const t =
 addEventListener('keydown', e => {
   const t = e.target; if (dlg.open || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' && !mod(e) || t.tagName === 'INPUT' && /text|number/.test(t.type)) return;
   const k = e.key; if (mod(e)) { if (k.toLowerCase() === 's') { e.preventDefault(); if (!e.repeat) makeSave(); } else if (k.toLowerCase() === 'a' && !stk) { e.preventDefault(); pickAll(); } else if (k.toLowerCase() === 'z' || e.code === 'KeyZ' && !/^[a-z]$/i.test(k)) { e.preventDefault(); e.shiftKey ? travel(redo, undo) : travel(undo, redo); } else if (k.toLowerCase() === 'y') { e.preventDefault(); travel(redo, undo); } return; }
-  if (e.altKey) return; if (stk && !/^[[\]]$/.test(k) && !(keys && /BUTTON|INPUT/.test(t.tagName))) { if (k === ' ') e.preventDefault(); return; }
+  if (e.altKey) return; if (picked() && t.type !== 'range') { const turn = k === 'ArrowLeft' ? -1 : k === 'ArrowRight' ? 1 : 0; if (turn || /^(Escape|Delete|Backspace)$/.test(k)) { e.preventDefault(); if (e.repeat) return; if (turn) startSpin(turn, k); else if (k === 'Escape') { dropPick(); panel(); } else erasePick(); return; } }
+  if (stk && !/^[[\]]$/.test(k) && !(keys && /BUTTON|INPUT/.test(t.tagName))) { if (k === ' ') e.preventDefault(); return; }
   if (k === ' ' || k === 'Enter') { if (keys && /BUTTON|INPUT/.test(t.tagName)) return; e.preventDefault(); if (!e.repeat) shoot(); return; }
   if ((k === 'ArrowLeft' || k === 'ArrowRight') && !e.shiftKey && aiming()) { e.preventDefault(); if (!e.repeat) startSpin(k === 'ArrowRight' ? 1 : -1, k); return; }
   if (t.type === 'range' && k.startsWith('Arrow')) return;
@@ -944,4 +998,4 @@ document.fonts && document.fonts.ready.then(() => { cells.forEach(li => li.sig =
   if (document.fonts) ['700 20px "Shantell Sans"', '800 20px "Shantell Sans"'].forEach(f => document.fonts.load(f).then(() => dirty = true).catch(() => { }));
   loop();
 })();
-window.__fbf = { flush: async () => { if (playing && playing.voice) { const v = playing.voice; stopPlay(); await v.done; } await saving; }, clipItems, mask: P.mask, get p() { return p; }, cam, toy, art: P.art, get stk() { return stk; }, get picks() { return group().map(f => p.frames.indexOf(f)); }, get color() { return drawing.c; }, get shelf() { return shelf; } };
+window.__fbf = { flush: async () => { settle(); if (playing && playing.voice) { const v = playing.voice; stopPlay(); await v.done; } await saving; }, clipItems, mask: P.mask, get p() { return p; }, cam, toy, art: P.art, get stk() { return stk; }, get picks() { return group().map(f => p.frames.indexOf(f)); }, get color() { return drawing.c; }, get shelf() { return shelf; } };

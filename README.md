@@ -80,6 +80,14 @@ The eraser has the same options as Paint out: **Erase**, **Bring back**, round o
 
 Open **Draw**, then **Stickers**, then **Make a sticker**. Draw on the checkered sheet, which stays see-through, and save it. Stickers are kept for all movies and flipbooks on that computer. Before placing one, scroll to resize it and press the left or right arrow to turn it. A placed sticker can be erased like any drawing.
 
+## Moving drawings
+
+In **Draw**, choose **Select**. **Box** makes a rectangle (hold Shift for a square). **Freeform** follows your own line. Every drawing or sticker that the box or line touches, or that is inside it, is selected. The photo and the paper never are.
+
+- Drag the selection to move it, scroll to change its size, and press the left or right arrow key to turn it. Delete removes it.
+- Afterwards they are ordinary drawings again, so they can be erased, filled or selected again.
+- A fill that runs to the edge of the picture counts as a backdrop. It is only selected when the box covers all of it.
+
 ## Saves and copies
 
 The app saves your work all the time. **Save** makes an extra save state you can come back to, as many as you like.
