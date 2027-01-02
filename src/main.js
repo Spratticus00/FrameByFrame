@@ -6,6 +6,7 @@ import * as C from './color.js';
 import { tidy, prune } from './shapes.js';
 import { FX, GROUPS, SR, buffer, decode, findSound, got, heard, lasts, wav, schedule, shape, STEP } from './sound.js';
 import { TOPICS } from './help.js';
+import { NEWS, later } from './news.js';
 import { cam, LS, toy } from './camera.js';
 
 const $ = id => document.getElementById(id), stage = $('stage'), sg = stage.getContext('2d', { alpha: false });
@@ -963,11 +964,40 @@ function showTopic(id) {
   const tile = (k, n) => h('span', { className: 'tile ' + (/^(snap|rainbow|dot|key)$/.test(k) ? k : '') }, k === 'help' ? '?' : k === 'key' ? put(n) : PATHS[k] ? ic(k) : '');
   $('helpNav').replaceChildren(...TOPICS.map(([t, k, n]) => { const b = btn(n, () => showTopic(t), k); if (t === id) b.setAttribute('aria-current', 'page'); return b; }));
   const go = (n, label, k) => TOPICS[n] ? btn(`${label}: ${TOPICS[n][2]}`, () => showTopic(TOPICS[n][0]), k, { className: label === 'Next' ? 'go' : '' }) : h('span', {});
-  body.replaceChildren(h('h2', {}, ic(icon), name), h('p', { className: 'about' }, about), ...list.map(x => typeof x === 'string' ? h('h3', {}, x) : x.steps ? h('ol', {}, x.steps.map(s => h('li', {}, h('span', {}, put(s))))) : x.text ? h('p', {}, put(x.text))
+  body.replaceChildren(h('h2', {}, ic(icon), name), h('p', { className: 'about' }, about), ...list.map(x => typeof x === 'string' ? h('h3', {}, x) : x.steps ? h('ol', {}, x.steps.map(s => h('li', {}, h('span', {}, put(s))))) : x.text ? h('p', {}, put(x.text)) : x.buttons ? h('div', { className: 'row' }, btn('See what’s new', () => { guide_.close(); showNews(); }, 'star'), desk && btn('Look for an update', () => { guide_.close(); lookForUpdate(true); }, 'redo'), h('span', { className: 'ver' }, 'This is version ' + __VERSION__ + '.'))
     : h('div', { className: 'item' }, tile(x[0], x[1]), h('div', {}, x[0] === 'key' ? null : h('b', {}, x[1]), x[3] ? h('small', {}, 'Press More tools to see it') : null, h('p', {}, put(x[2]))))), h('div', { className: 'turn' }, go(i - 1, 'Back', 'left'), go(i + 1, 'Next', 'right')));
   body.scrollTop = 0; const on = $('helpNav').querySelector('[aria-current]'); on && on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 $('bHelp').onclick = openHelp; $('helpX').append(ic('x')); $('helpX').onclick = () => guide_.close();
+
+// ---------- Updates and what's new ----------
+const newsRow = ([k, n, t]) => h('div', { className: 'item' }, h('span', { className: 'tile' }, k === 'help' ? '?' : ic(k)), h('div', {}, h('b', {}, n), h('p', {}, t)));
+function showNews(since) {
+  const list = NEWS.filter(([v]) => !since || later(v, since)); if (!list.length) return; stopPlay();
+  dialog([dhead('What’s new'), h('div', { className: 'news', tabIndex: 0 }, list.map(([v, items], i) => [i || list.length > 1 ? h('h3', {}, 'Version ' + v) : null, ...items.map(newsRow)]).flat().filter(Boolean)), h('div', { className: 'row' }, btn('Got it', () => dlg.close(), 'star', { className: 'go' }))]);
+}
+// Once per version, and never to someone opening the app for the very first time.
+function greet(used) { const had = LS.get('version', used ? '0.1.0' : __VERSION__); LS.set('version', __VERSION__); if (later(__VERSION__, had)) showNews(had); }
+let ready = null; // the newer version that was found
+const OOPS = { NET: 'The new version could not be downloaded. Check the internet connection and try again.', ENOSPC: 'This computer doesn’t have enough space for the new version.', MOVE: 'First quit FrameByFrame and drag it into the Applications folder. Open it from there, then press Update again.', MANUAL: 'This computer wants a person to finish the last step. Press the button below, then follow what it says.' };
+async function lookForUpdate(asked) {
+  if (!desk || !desk['update-check']) return; if (asked) dialog([dhead('Updates'), h('p', { role: 'status' }, 'Looking for a new version.')]);
+  const r = await desk['update-check'](); if (r.version) { ready = r; $('bUpdate').hidden = false; $('bUpdate').title = 'Version ' + r.version + ' is ready'; }
+  if (asked) { if (!dlg.open) return; r.version ? offer() : dialog([dhead('Updates'), h('p', {}, r.error ? 'FrameByFrame could not look for updates. Check the internet connection and try again.' : `You have the newest version, ${__VERSION__}.`)]); }
+  else if (r.version && !document.querySelector('dialog[open]') && !playing && !stk && !busy && !drawing.cur) offer();
+}
+function offer() {
+  stopPlay(); dialog([dhead('A new version is ready'), h('p', {}, `FrameByFrame ${ready.version} is here. You have ${__VERSION__}.`), h('p', { className: 's' }, `The download is ${Math.round(ready.size / 1e6)} MB. Your movies stay safe, and the app opens again by itself when it’s done.`), h('div', { className: 'row' }, btn('Update', update, 'redo', { className: 'go' }), btn('Later', () => dlg.close(), 'x'))]);
+}
+async function update() {
+  let here = true; const bar = h('progress', { max: 1, value: 0 }), word = h('p', { role: 'status' }, 'Downloading'), on = () => here && dlg.open;
+  const oops = (e, k) => { if (on()) dialog([dhead('The update didn’t finish'), h('p', {}, OOPS[e] || OOPS.NET), k === 'open' ? btn('Finish it', () => desk['update-open'](), 'folder', { className: 'go' }) : e === 'MOVE' ? null : btn('Try again', update, 'redo', { className: 'go' })]); };
+  dialog([dhead('Updating'), bar, word, h('p', { className: 's' }, 'You can close this and keep working. The Update button brings it back.')], () => here = false); $('bUpdate').hidden = false;
+  const r = await desk['update-get'](); if (r.error) return oops('NET');
+  for (; ;) { const s = await desk['update-state'](); if (!on()) return; if (s.phase === 'failed') return oops(s.error); if (s.phase === 'ready') break; bar.value = s.part || 0; word.textContent = `Downloading, ${Math.round((s.part || 0) * 100)}%`; await new Promise(x => setTimeout(x, 250)); }
+  bar.removeAttribute('value'); word.textContent = 'Putting it in. FrameByFrame will close and open again.'; await window.__fbf.flush(); if (!on()) return; const d = await desk['update-install'](); if (d.error) oops(d.error, d.error === 'MANUAL' ? 'open' : '');
+}
+$('bUpdate').append(ic('redo'), h('span', {}, 'Update')); $('bUpdate').onclick = () => ready && offer(); setInterval(() => !ready && lookForUpdate(), 6 * 36e5);
 
 // ---------- Camera messages ----------
 const HERE = __PREVIEW__ ? 'browser' : 'app';
@@ -1029,7 +1059,7 @@ document.fonts && document.fonts.ready.then(() => { cells.forEach(li => li.sig =
   let q; try { const all = await store.list(); q = all.find(x => x.id === LS.get('last')) || all.sort((a, b) => b.modified - a.modified)[0]; } catch (e) { say('Not saved: storage is turned off here', true); dead = true; }
   try { shelf = await store.shelf(); known(shelf); } catch (e) { }
   try { mine = await store.sounds(); knowSounds(mine); } catch (e) { }
-  await load(q || await fresh()); if (q) say('Saved on this computer');
+  await load(q || await fresh()); greet(!!q); setTimeout(lookForUpdate, 2500); if (q) say('Saved on this computer');
   if (document.fonts) ['700 20px "Shantell Sans"', '800 20px "Shantell Sans"'].forEach(f => document.fonts.load(f).then(() => dirty = true).catch(() => { }));
   loop();
 })();

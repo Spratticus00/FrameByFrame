@@ -22,11 +22,17 @@ The installers are not signed, so the first launch shows a warning.
 - **Windows:** choose More info, then Run anyway.
 - **Linux AppImage:** in the file's properties, allow it to run as a program, then double-click it.
 
-The older-Mac version runs on Electron 22, the last version for macOS 10.13 and 10.14. It no longer gets security updates. FrameByFrame blocks all internet access and loads only its own files, which keeps that risk small.
+The older-Mac version runs on Electron 22, the last version for macOS 10.13 and 10.14. It no longer gets security updates. FrameByFrame loads only its own files and goes online only to look for a new version here on GitHub, which keeps that risk small.
+
+## Updates
+
+From version 0.5.0 on, the installed app looks for a new release when it opens and shows an **Update** button. It downloads the right file for the computer, checks it against the fingerprint GitHub publishes, installs it and opens again. Versions before 0.5.0 have to be updated by hand once. Nothing about the person or their movies is sent.
+
+After an update, a **What's new** window lists the changes. Its text is in `src/news.js`.
 
 ## Make a new release
 
-1. Change `version` in `desktop/package.json` and commit it.
+1. Change `version` in `desktop/package.json`, add the changes to `src/news.js`, and commit both.
 2. On GitHub, open **Releases**, choose **Draft a new release**, type a matching new tag such as `v0.1.1`, and choose **Publish release**.
 3. GitHub builds every installer and adds them to that release. This takes several minutes.
 

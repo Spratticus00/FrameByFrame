@@ -43,6 +43,23 @@ jobs:
             Windows) mkdir -p /c/usb; cmd //c "subst U: C:\\usb"; node check.mjs dist/win-unpacked/FrameByFrame.exe 'U:\' ;;
             Linux) sudo mkdir -p "/media/$USER/KIDSUSB"; sudo mount -t tmpfs -o size=20m,uid=$(id -u) tmpfs "/media/$USER/KIDSUSB"; xvfb-run -a node check.mjs dist/linux-unpacked/framebyframe "/media/$USER/KIDSUSB" --no-sandbox ;;
           esac
+      - name: Check that the app can update itself
+        working-directory: desktop
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            macOS)
+              for f in dist/*mac-x64.dmg dist/*older-Mac.dmg; do
+                pkill -f FrameByFrame.app || true; rm -rf /Applications/FrameByFrame.app; hdiutil attach -quiet -nobrowse -mountpoint /tmp/fbf "$f"; ditto /tmp/fbf/FrameByFrame.app /Applications/FrameByFrame.app; hdiutil detach -force /tmp/fbf
+                node check-update.mjs /Applications/FrameByFrame.app/Contents/MacOS/FrameByFrame "$f" /Applications/FrameByFrame.app; codesign --verify --deep /Applications/FrameByFrame.app && echo "Signature is whole"; ls -A /Applications | grep -i framebyframe
+              done; pkill -f FrameByFrame.app || true ;;
+            Windows)
+              f=$(ls dist/*win-x64.exe); "./$f" //S; sleep 15; d=$(dirname "$(find "$LOCALAPPDATA/Programs" -name FrameByFrame.exe | head -1)"); echo "Installed in $d"
+              node check-update.mjs "$(cygpath -w "$d/FrameByFrame.exe")" "$f" "$(cygpath -w "$d")"; taskkill //F //IM FrameByFrame.exe || true ;;
+            Linux)
+              mkdir -p /tmp/apps; f=$(ls dist/*.AppImage); cp "$f" /tmp/apps/FrameByFrame.AppImage; chmod +x /tmp/apps/FrameByFrame.AppImage
+              APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a node check-update.mjs /tmp/apps/FrameByFrame.AppImage "$f" /tmp/apps/FrameByFrame.AppImage --no-sandbox ;;
+          esac
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.name }}

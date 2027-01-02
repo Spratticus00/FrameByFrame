@@ -1,7 +1,7 @@
 {
   "name": "framebyframe",
   "productName": "FrameByFrame",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Stop motion studio for kids",
   "author": {
     "name": "FrameByFrame",
@@ -23,6 +23,7 @@
       "main.js",
       "preload.js",
       "places.js",
+      "update.js",
       "app/**",
       "build/icon.png"
     ],

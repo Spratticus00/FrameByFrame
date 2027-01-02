@@ -1,5 +1,5 @@
-// The desktop window around the app. It loads only the bundled files and blocks the internet entirely.
-const { app, BrowserWindow, Menu, dialog, ipcMain, protocol, session, shell, systemPreferences } = require('electron');
+// The desktop window around the app. The page loads only the bundled files and can't reach the internet. Only update.js goes online, to look for a new version.
+const { app, BrowserWindow, Menu, dialog, ipcMain, net, protocol, session, shell, systemPreferences } = require('electron');
 const path = require('path'), fs = require('fs');
 const HOME = 'app://framebyframe/index.html', mac = process.platform === 'darwin';
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
@@ -28,6 +28,7 @@ function open() {
 }
 app.whenReady().then(() => {
   require('./places.js')({ app, dialog, shell, ipcMain, home: HOME, win: () => win });
+  require('./update.js')({ app, net, session, shell, ipcMain, home: HOME });
   const s = session.defaultSession, page = fs.readFileSync(path.join(__dirname, 'app', 'index.html'));
   s.protocol.registerBufferProtocol('app', (req, done) => done(req.url === HOME ? { data: page, mimeType: 'text/html', charset: 'utf-8' } : { error: -6 }));
   s.webRequest.onBeforeRequest((d, done) => done({ cancel: !/^(app|blob|data|devtools):/.test(d.url) }));

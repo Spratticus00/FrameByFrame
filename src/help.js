@@ -224,6 +224,13 @@ export const TOPICS = [
     ['key', '{ctrl} A', 'Pick every frame.'],
     ['key', '?', 'Open this guide.'],
   ]],
+  ['updates', 'redo', 'Updates', 'New versions bring new things to play with.', [
+    { text: 'The app on your computer looks for a new version when it opens. If there is one, it tells you.' },
+    ['redo', 'Update', 'Gets the new version, puts it in and opens FrameByFrame again. Your movies are safe. You need the internet for this. Ask a grown-up first if you’re not sure.'],
+    ['x', 'Later', 'Closes the message. The red Update button stays at the top until you’re ready.'],
+    ['star', 'What’s new', 'Opens by itself after an update and shows what changed. Press the x to close it.'],
+    { buttons: ['news', 'update'] },
+  ]],
   ['trouble', 'warn', 'If something is wrong', 'Try these first. Then ask a grown-up.', [
     'The camera doesn’t work',
     { text: 'Close other programs that use the camera, like OBS or video calls. Unplug the camera, count to five, and plug it back in. Then press “Try again”. “Show camera details” helps a grown-up find out more.' },

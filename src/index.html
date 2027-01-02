@@ -122,6 +122,7 @@ footer{background:var(--l1);box-shadow:var(--up1);border-radius:calc(var(--r) + 
 .dial{display:grid}.dial b{display:flex;align-items:center;gap:4px;white-space:nowrap}.dial .val{align-items:center}.dial .ends{font-size:13px;line-height:16px;font-weight:400!important;color:var(--soft)}
 .num{width:72px;border:0;border-radius:var(--r);background:var(--l2);box-shadow:inset 0 0 0 1px #6b6b6b;color:var(--ink);padding:4px 8px;min-height:32px;text-align:right;appearance:textfield;-moz-appearance:textfield}.num::-webkit-inner-spin-button,.num::-webkit-outer-spin-button{appearance:none;margin:0}
 .dial p.s{margin-top:4px!important}.usual{width:32px;min-height:32px;padding:0;background:none;box-shadow:none;color:var(--soft)}.usual:disabled{visibility:hidden}.usual svg.i{width:16px;height:16px}
+header #bUpdate{background:var(--hot);color:#fff}header #bUpdate:hover{background:#cf2c21}.news{overflow-y:auto;max-height:60vh;scrollbar-width:thin;scrollbar-color:#555 transparent;outline-offset:-2px}.news h3{margin:16px 0 4px;font-size:16px}.item>div>p{margin:0}#helpBody .row{margin-top:16px}.ver{color:var(--soft);font-size:16px}
 #count{position:absolute;inset:0;display:grid;place-items:center;font-size:160px;font-weight:700;line-height:1;text-shadow:0 4px 32px #000;pointer-events:none}
 
 dialog{border:0;border-radius:calc(var(--r) + 16px);padding:16px;width:min(560px,94vw);max-height:92vh;color:var(--ink);background:var(--l1);box-shadow:var(--lit),0 24px 64px #000;overflow:auto;scrollbar-width:thin;scrollbar-color:#555 transparent}
@@ -158,7 +159,7 @@ header #bHelp{width:32px;min-height:32px;padding:0;border-radius:50%;background:
   <label class="sr" for="name">Movie name</label><input type="text" id="name" maxlength="60" autocomplete="off">
   <button id="bHelp" aria-label="Help: what every button does" title="What does everything do?">?</button><button id="bSave"></button><label class="sr" for="saves">Go back to a save</label><select id="saves"></select>
   <span id="saved" role="status"></span><span id="info"></span>
-  <button id="bMore" aria-pressed="false"></button><button id="bMovies"></button><button id="bExport"></button>
+  <button id="bUpdate" class="go" hidden></button><button id="bMore" aria-pressed="false"></button><button id="bMovies"></button><button id="bExport"></button>
 </header>
 <main>
   <section id="panel" hidden></section>
