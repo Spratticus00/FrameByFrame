@@ -44,16 +44,46 @@ export function used(p) {
   if (p.plate) { s.add(p.plate); s.add(p.plate + '~'); }
   if (p.gs && p.gs.bg.key) s.add(p.gs.bg.key);
   for (const a of [...(p.clips || []), ...(p.sounds || [])]) if (a.key) s.add(a.key); // p.sounds only exists in movies from an early test version
+  // Save states: each one is a small file (`k`), and p.kept lists every photo and recording any of them needs.
+  for (const v of p.saves || []) s.add(v.k); for (const k of p.kept || []) { s.add(k); s.add(k + '~'); }
   return s;
+}
+// Every photo and sound is stored under its movie's id. This gives a movie, or the text of one, a new id throughout.
+const moved = (text, from, to) => text.split(`"${from}/`).join(`"${to}/`);
+async function settle(p, id, blobs) {
+  const from = p.id, q = JSON.parse(moved(JSON.stringify(p), from, id)), out = {}, states = new Set((p.saves || []).map(v => v.k)); q.id = id;
+  for (const k in blobs) out[k.startsWith(from + '/') ? id + k.slice(from.length) : k] = states.has(k) ? new Blob([moved(await blobs[k].text(), from, id)]) : blobs[k];
+  await save(q, out); return q;
+}
+// A complete second copy: pictures, drawings, sounds, recordings and save states.
+export async function duplicate(p, id, get, change) {
+  const blobs = {}; for (const k of used(p)) { const b = await get(k); if (b) blobs[k] = b; } return settle({ ...p, ...change }, id, blobs);
 }
 
 // Backup file: 6-byte tag, 4-byte length, JSON, then the raw photos one after another.
-export async function pack(p) {
+export async function pack(p, get = blob) {
   const parts = [], index = [];
-  for (const k of used(p)) { const b = await blob(k); if (b) { index.push([k, b.type, b.size]); parts.push(b); } }
+  for (const k of used(p)) { const b = await get(k); if (b) { index.push([k, b.type, b.size]); parts.push(b); } }
   const head = new TextEncoder().encode(JSON.stringify({ p, index }));
   const len = new Uint8Array(4); new DataView(len.buffer).setUint32(0, head.length);
   return new Blob(['FRAME1', len, head, ...parts], { type: 'application/octet-stream' });
+}
+// A video can carry its whole project. MP4 files are made of boxes, and players skip a box of a kind they don't know,
+// so the project goes in a box of its own after the video.
+const MARK = [0x46, 0x72, 0x61, 0x6d, 0x65, 0x42, 0x79, 0x46, 0x72, 0x61, 0x6d, 0x65, 0x50, 0x72, 0x6a, 0x31]; // "FrameByFramePrj1"
+export async function withProject(movie, p, get) {
+  const inside = await pack(p, get), head = new DataView(new ArrayBuffer(32)), n = 32 + inside.size;
+  head.setUint32(0, 1); [0x75, 0x75, 0x69, 0x64].forEach((v, i) => head.setUint8(4 + i, v)); head.setUint32(8, Math.floor(n / 2 ** 32)); head.setUint32(12, n % 2 ** 32); MARK.forEach((v, i) => head.setUint8(16 + i, v));
+  return new Blob([movie, head.buffer, inside], { type: 'video/mp4' });
+}
+// The project in a video or a project file, or null if there is none.
+export async function findProject(file) {
+  const tag = new TextDecoder().decode(await file.slice(0, 6).arrayBuffer()); if (tag === 'FRAME1' || tag === 'NUDGE1') return file;
+  for (let at = 0, n = 0; at + 8 <= file.size && n < 1e4; n++) {
+    const v = new DataView(await file.slice(at, at + 32).arrayBuffer()), kind = v.getUint32(4); let size = v.getUint32(0); if (size === 1 && v.byteLength >= 16) size = v.getUint32(8) * 2 ** 32 + v.getUint32(12); else if (!size) size = file.size - at; if (size < 8) return null;
+    if (kind === 0x75756964 && v.byteLength === 32 && MARK.every((m, i) => v.getUint8(16 + i) === m)) { if (at + size > file.size) throw new Error('cut short'); return file.slice(at + 32, at + size); } at += size;
+  }
+  return null;
 }
 export async function unpack(file, id) {
   const top = await file.slice(0, 10).arrayBuffer();
@@ -61,17 +91,10 @@ export async function unpack(file, id) {
   const n = new DataView(top).getUint32(6);
   const { p, index } = JSON.parse(await file.slice(10, 10 + n).text());
   if (!Array.isArray(p.frames)) throw new Error('not a backup');
-  const old = p.id, blobs = {}; let at = 10 + n;
-  const fix = k => k && k.startsWith(old + '/') ? id + k.slice(old.length) : k;
+  const blobs = {}; let at = 10 + n;
   for (const [k, type, size] of index) {
     if (at + size > file.size) throw new Error('cut short');
-    blobs[fix(k)] = new Blob([await file.slice(at, at + size).arrayBuffer()], { type }); at += size;
+    blobs[k] = new Blob([await file.slice(at, at + size).arrayBuffer()], { type }); at += size;
   }
-  p.id = id;
-  for (const f of p.frames) { if (f.img) f.img = fix(f.img); if (f.plate) f.plate = fix(f.plate); if (f.gs && f.gs.bg.key) f.gs.bg.key = fix(f.gs.bg.key); }
-  if (p.plate) p.plate = fix(p.plate);
-  if (p.gs && p.gs.bg.key) p.gs.bg.key = fix(p.gs.bg.key);
-  for (const a of [...(p.clips || []), ...(p.sounds || [])]) if (a.key) a.key = fix(a.key);
-  await save(p, blobs);
-  return p;
+  return settle(p, id, blobs);
 }

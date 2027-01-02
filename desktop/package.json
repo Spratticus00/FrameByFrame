@@ -1,7 +1,7 @@
 {
   "name": "framebyframe",
   "productName": "FrameByFrame",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Stop motion studio for kids",
   "author": {
     "name": "FrameByFrame",
@@ -21,6 +21,8 @@
     "appId": "app.framebyframe.studio",
     "files": [
       "main.js",
+      "preload.js",
+      "places.js",
       "app/**",
       "build/icon.png"
     ],
@@ -34,7 +36,12 @@
       "hardenedRuntime": false,
       "extendInfo": {
         "NSCameraUsageDescription": "FrameByFrame uses the camera to take the photos for your movie.",
-        "NSMicrophoneUsageDescription": "FrameByFrame uses the microphone to record voice-overs for your movie."
+        "NSMicrophoneUsageDescription": "FrameByFrame uses the microphone to record voice-overs for your movie.",
+        "NSRemovableVolumesUsageDescription": "FrameByFrame saves movies to this drive when you choose it.",
+        "NSNetworkVolumesUsageDescription": "FrameByFrame saves movies to this drive when you choose it.",
+        "NSDesktopFolderUsageDescription": "FrameByFrame saves movies to the desktop when you choose it.",
+        "NSDocumentsFolderUsageDescription": "FrameByFrame saves movies here when you choose it.",
+        "NSDownloadsFolderUsageDescription": "FrameByFrame saves movies here when you choose it."
       }
     },
     "nsis": {

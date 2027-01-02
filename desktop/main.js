@@ -1,5 +1,5 @@
 // The desktop window around the app. It loads only the bundled files and blocks the internet entirely.
-const { app, BrowserWindow, Menu, dialog, protocol, session, systemPreferences } = require('electron');
+const { app, BrowserWindow, Menu, dialog, ipcMain, protocol, session, shell, systemPreferences } = require('electron');
 const path = require('path'), fs = require('fs');
 const HOME = 'app://framebyframe/index.html', mac = process.platform === 'darwin';
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
@@ -10,7 +10,7 @@ if (!app.requestSingleInstanceLock()) app.quit();
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 
 function open() {
-  win = new BrowserWindow({ width: 1320, height: 840, minWidth: 900, minHeight: 600, backgroundColor: '#000000', title: 'FrameByFrame', icon: path.join(__dirname, 'build', 'icon.png'), webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false } });
+  win = new BrowserWindow({ width: 1320, height: 840, minWidth: 900, minHeight: 600, backgroundColor: '#000000', title: 'FrameByFrame', icon: path.join(__dirname, 'build', 'icon.png'), webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false } });
   const w = win.webContents;
   w.setWindowOpenHandler(() => ({ action: 'deny' }));
   w.on('will-navigate', e => e.preventDefault());
@@ -27,6 +27,7 @@ function open() {
   win.loadURL(HOME);
 }
 app.whenReady().then(() => {
+  require('./places.js')({ app, dialog, shell, ipcMain, home: HOME, win: () => win });
   const s = session.defaultSession, page = fs.readFileSync(path.join(__dirname, 'app', 'index.html'));
   s.protocol.registerBufferProtocol('app', (req, done) => done(req.url === HOME ? { data: page, mimeType: 'text/html', charset: 'utf-8' } : { error: -6 }));
   s.webRequest.onBeforeRequest((d, done) => done({ cancel: !/^(app|blob|data|devtools):/.test(d.url) }));

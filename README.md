@@ -80,6 +80,25 @@ The eraser has the same options as Paint out: **Erase**, **Bring back**, round o
 
 Open **Draw**, then **Stickers**, then **Make a sticker**. Draw on the checkered sheet, which stays see-through, and save it. Stickers are kept for all movies and flipbooks on that computer. Before placing one, scroll to resize it and press the left or right arrow to turn it. A placed sticker can be erased like any drawing.
 
+## Saves and copies
+
+The app saves your work all the time. **Save** makes an extra save state you can come back to, as many as you like.
+
+- Saves are named Save 1, Save 2 and so on. Pick one from the list beside the button to go back to it. Later saves are kept.
+- After going back from Save 10 to Save 5, new saves are named Save 5.1, Save 5.2 and so on.
+- Undo right after going back returns to where you were.
+- In **My movies**, **Duplicate** makes a complete second copy of a movie or flipbook, with its drawings, sounds, recordings and saves.
+
+## Fill bucket
+
+In **Draw**, choose **Fill**, pick a color and click inside a closed shape. Only the drawing counts, never the photo behind it. It also works in flipbooks and stickers.
+
+## Saving videos and moving projects
+
+After **Make movie** finishes, **Save to** lists the Movies folder, the desktop and any plugged-in drive. **Another folder or drive** opens the computer's own folder picker. The app remembers the choice.
+
+Tick **Include the whole project** to put everything inside the video: photos, drawings, sounds, recordings and saves. The video still plays anywhere. On another computer, open FrameByFrame, go to **My movies**, choose **Load a project** and pick the video. Apps and websites that shrink videos remove the project, so move the file with a drive or send the original.
+
 ## Sound effects and voice-overs
 
 Open **Sound**. Two lines appear under the frames: sound effects, then voice-over.

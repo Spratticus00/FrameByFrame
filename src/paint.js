@@ -99,9 +99,56 @@ function layer(list, W, H, u) {
     else if (s.t === 'mend') {
       const m = u.patch.getContext('2d'); m.globalCompositeOperation = 'source-over'; m.clearRect(0, 0, W, H); brush(m, { ...s, t: 'out' }, W, H); m.globalCompositeOperation = 'source-in'; m.drawImage(u.whole, 0, 0);
       brush(c, { ...s, t: 'back' }, W, H); c.globalCompositeOperation = 'lighter'; c.drawImage(u.patch, 0, 0); c.globalCompositeOperation = 'source-over';
-    } else { line(c, s, W, H); if (mends) line(w, s, W, H); }
+    } else { const put = s.t === 'fill' ? pour : line; put(c, s, W, H); if (mends) put(w, s, W, H); }
   }
   return u.ink;
+}
+
+// The fill bucket. A fill is kept as the outline of its area (s.r, in ten-thousandths of the picture), worked out once when it is made,
+// so it looks the same at every size. It goes behind the lines around it and reaches a little under them, so no gap shows at their soft edges.
+// Fills marked `m` change the color of what is already there instead.
+function pour(c, s, W, H) {
+  c.save(); c.globalCompositeOperation = s.m ? 'source-atop' : 'destination-over'; c.fillStyle = s.c; c.beginPath();
+  for (const r of s.r) { for (let i = 0; i < r.length; i += 2) c[i ? 'lineTo' : 'moveTo'](r[i] * W / 1e4, r[i + 1] * H / 1e4); c.closePath(); } c.fill('evenodd'); c.restore();
+}
+const pail = {};
+// Fills the area at x, y in a drawing, like a paint program: everything joined to that spot that has the same color. Only the drawing counts, never the photo or paper.
+// Changes `list` and returns true, or returns false when there is nothing to change.
+export function bucket(list, x, y, a, color) {
+  const H = 1080, W = Math.round(H * a); if (!pail.ink || pail.ink.width !== W) { pail.ink = canvas(W, H); pail.ink.getContext('2d', { willReadFrequently: true }); }
+  const read = l => layer(l, W, H, pail).getContext('2d').getImageData(0, 0, W, H).data, d = read(list), X = clamp(Math.floor(x * W), 0, W - 1), Y = clamp(Math.floor(y * H), 0, H - 1), at = Y * W + X, k = at * 4;
+  const clear = d[k + 3] < 128, [r0, g0, b0] = [d[k], d[k + 1], d[k + 2]], same = i => { i *= 4; return clear ? d[i + 3] < 128 : d[i + 3] >= 128 && Math.abs(d[i] - r0) < 32 && Math.abs(d[i + 1] - g0) < 32 && Math.abs(d[i + 2] - b0) < 32; };
+  const n = parseInt(color.slice(1), 16); if (!clear && d[k + 3] > 250 && Math.max(Math.abs(r0 - (n >> 16)), Math.abs(g0 - (n >> 8 & 255)), Math.abs(b0 - (n & 255))) < 2) return false;
+  let m = new Uint8Array(W * H), size = 0; const todo = [at];
+  while (todo.length) {
+    const i = todo.pop(); if (m[i]) continue; const row = i - i % W; let l = i, r = i; while (l > row && !m[l - 1] && same(l - 1)) l--; while (r < row + W - 1 && !m[r + 1] && same(r + 1)) r++;
+    for (let j = l; j <= r; j++) { m[j] = 1; size++; } for (const o of [-W, W]) for (let j = l + o, on = false; j <= r + o && j >= 0 && j < W * H; j++) { const v = !m[j] && same(j); if (v && !on) todo.push(j); on = v; }
+  }
+  // Filling something that is already a fill: change that fill's color, or slip the new one in front of it but still behind the lines.
+  let spot = list.length, top = !clear;
+  if (!clear) for (let i = list.length - 1; i >= 0; i--) {
+    const f = list[i]; if (f.t !== 'fill') continue; const e = read(list.map((s, j) => j === i ? { ...s, c: r0 + g0 + b0 > 380 ? '#000000' : '#ffffff' } : s)), moved = j => Math.abs(e[j] - d[j]) + Math.abs(e[j + 1] - d[j + 1]) + Math.abs(e[j + 2] - d[j + 2]) > 200; if (!moved(k)) continue;
+    let both = 0, all = 0; for (let j = 0; j < m.length; j++) if (moved(j * 4)) { all++; if (m[j]) both++; }
+    if (both > size * .97) { if (both > all * .97) { f.c = color; return true; } top = !!f.m; spot = top ? i + 1 : i; } break;
+  }
+  for (let t = 0; t < (top ? 1 : 2); t++) { const q = m.slice(); for (let j = 0; j < m.length; j++) if (!m[j]) { const u = j % W; if (u && m[j - 1] || u < W - 1 && m[j + 1] || j >= W && m[j - W] || j < m.length - W && m[j + W]) q[j] = 1; } m = q; }
+  const r = outline(m, W, H).map(q => q.flatMap(v => [Math.round(v[0] / W * 1e4), Math.round(v[1] / H * 1e4)])); if (!r.length) return false;
+  list.splice(spot, 0, { t: 'fill', c: color, s: 0, p: [x, y], r, ...(top ? { m: 1 } : {}) }); return true;
+}
+// Walks around the edges of a yes/no picture and returns loops with as few corners as still follow it closely.
+function outline(m, W, H) {
+  const V = W + 1, next = new Map(), add = (a, b) => { const v = next.get(a); v === undefined ? next.set(a, b) : next.set(a, Array.isArray(v) ? [...v, b] : [v, b]); }, out = [];
+  for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i++) if (m[i]) { const a = y * V + x; if (!y || !m[i - W]) add(a, a + 1); if (x === W - 1 || !m[i + 1]) add(a + 1, a + 1 + V); if (y === H - 1 || !m[i + W]) add(a + 1 + V, a + V); if (!x || !m[i - 1]) add(a + V, a); }
+  const take = a => { const v = next.get(a); if (!Array.isArray(v)) { next.delete(a); return v; } const b = v.pop(); if (v.length === 1) next.set(a, v[0]); return b; };
+  while (next.size) {
+    const s = next.keys().next().value, q = []; let a = s, area = 0; do { const b = take(a), x = a % V, y = (a - x) / V, u = b % V, w = (b - u) / V; q.push([x, y]); area += x * w - u * y; a = b; } while (a !== s);
+    if (Math.abs(area) < 24) continue; // specks
+    let far = 0, top = 0; q.forEach((v, i) => { const l = (v[0] - q[0][0]) ** 2 + (v[1] - q[0][1]) ** 2; if (l > top) { top = l; far = i; } }); q.push(q[0]);
+    const keep = new Uint8Array(q.length), todo = [[0, far], [far, q.length - 1]]; keep[0] = keep[far] = 1;
+    while (todo.length) { const [i, j] = todo.pop(), [x, y] = q[i], dx = q[j][0] - x, dy = q[j][1] - y, l = Math.hypot(dx, dy) || 1; let best = .75, at = 0; for (let t = i + 1; t < j; t++) { const e = Math.abs((q[t][0] - x) * dy - (q[t][1] - y) * dx) / l; if (e > best) { best = e; at = t; } } if (at) { keep[at] = 1; todo.push([i, at], [at, j]); } }
+    out.push(q.filter((_, i) => keep[i]));
+  }
+  return out;
 }
 
 // Stickers the person drew: { id, a: shape of the drawing area, strokes, box: the part with something in it }.

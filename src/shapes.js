@@ -115,12 +115,16 @@ function polygon(p, max) {
 // Leaves out lines that are completely rubbed out, and rubbings with nothing left under them. The picture stays the same.
 export function prune(all, aspect) {
   if (all.some(s => s.t === 'mend')) return all; const list = all.filter(s => s.t !== 'page');
-  const pts = s => { const q = []; for (let i = 0; i < s.p.length; i += 2) q.push([s.p[i] * aspect, s.p[i + 1]]); return q; }, L = list.map(s => ({ s, q: pts(s), r: s.t === 'stamp' ? s.s * 1.3 : s.t === 'laser' ? s.s * 3 : s.s / 2, rub: s.t === 'erase', hard: !s.f, reach: s.t === 'erase' && s.q ? s.s * .71 : 0 }));
+  const pts = s => { const q = []; for (let i = 0; i < s.p.length; i += 2) q.push([s.p[i] * aspect, s.p[i + 1]]); return q; }, L = list.map(s => ({ s, q: pts(s), r: s.t === 'stamp' ? s.s * 1.3 : s.t === 'laser' ? s.s * 3 : s.s / 2, rub: s.t === 'erase', hard: !s.f, reach: s.t === 'erase' && s.q ? s.s * .71 : 0, area: s.t === 'fill' ? s.r.map(r => pts({ p: r.map(v => v / 1e4) })) : null }));
+  const within = (k, area) => { let n = false; for (const r of area) for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (r[i][1] > k[1] !== r[j][1] > k[1] && k[0] < (r[j][0] - r[i][0]) * (k[1] - r[i][1]) / (r[j][1] - r[i][1]) + r[i][0]) n = !n; return n; };
+  // A fill is gone only when its whole inside has been erased, checked on a fine grid with room to spare.
+  const wiped = (a, rubs) => { const [x0, y0, x1, y1] = box(a.area.flat()), G = .008, hit = k => rubs.some(e => near(k, e.q) <= e.r - .006); if (!a.area.every(r => r.every(hit))) return false; for (let y = y0; y <= y1; y += G) for (let x = x0; x <= x1; x += G) if (within([x, y], a.area) && !hit([x, y])) return false; return true; };
+  const touches = (e, b) => b.area ? dense(e.q).some(k => within(k, b.area) || b.area.some(r => near(k, r) < Math.max(e.r, e.reach) + .003)) : dense(b.q).some(k => near(k, e.q) < Math.max(e.r, e.reach) + b.r + .003);
   const near = (a, q) => { let m = 1e9; if (q.length === 1) return D(a, q[0]); for (let i = 1; i < q.length; i++) m = Math.min(m, toSeg(a, q[i - 1], q[i])); return m; };
   const dense = q => { const o = [q[0]]; for (let i = 1; i < q.length; i++) { const n = Math.min(400, Math.ceil(D(q[i - 1], q[i]) / .004)); for (let k = 1; k <= n; k++) o.push([q[i - 1][0] + (q[i][0] - q[i - 1][0]) * k / n, q[i - 1][1] + (q[i][1] - q[i - 1][1]) * k / n]); } return o; };
-  const gone = (a, i) => { const rubs = L.slice(i + 1).filter(e => e.rub && e.hard && e.r > a.r); return rubs.length > 0 && dense(a.q).every(k => rubs.some(e => near(k, e.q) <= e.r - a.r - .0005)); };
+  const gone = (a, i) => { const rubs = L.slice(i + 1).filter(e => e.rub && e.hard && e.r > a.r); return rubs.length > 0 && (a.area ? wiped(a, rubs) : dense(a.q).every(k => rubs.some(e => near(k, e.q) <= e.r - a.r - .0005))); };
   const left = L.map((a, i) => a.rub || !gone(a, i));
-  return L.filter((a, i) => left[i] && (!a.rub || L.some((b, j) => j < i && left[j] && !b.rub && (dense(b.q).some(k => near(k, a.q) < Math.max(a.r, a.reach) + b.r + .003))))).map(a => a.s);
+  return L.filter((a, i) => left[i] && (!a.rub || L.some((b, j) => j < i && left[j] && !b.rub && touches(a, b)))).map(a => a.s);
 }
 
 // strength: 0 keeps the hand-drawn line, 1 is normal, 2 is very smooth. shapes: also recognise lines and shapes.

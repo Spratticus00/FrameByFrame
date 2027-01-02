@@ -28,15 +28,20 @@ jobs:
       - run: ${{ matrix.run }}
         working-directory: desktop
         shell: bash
-      - name: Check that the app opens
+      - name: Check that the app opens and saves to a drive
         working-directory: desktop
         shell: bash
         run: |
-          check() { echo "Opening $1"; "$@" & local id=$!; sleep 15; if kill -0 $id 2>/dev/null; then echo "Still open after 15 seconds"; kill $id || true; wait $id 2>/dev/null || true; else echo "It closed by itself"; exit 1; fi; }
           case "$RUNNER_OS" in
-            macOS) for f in dist/*mac-x64.dmg dist/*older-Mac.dmg; do hdiutil attach -quiet -nobrowse -mountpoint /tmp/fbf "$f"; codesign --verify --deep /tmp/fbf/FrameByFrame.app && echo "Signature is whole"; check /tmp/fbf/FrameByFrame.app/Contents/MacOS/FrameByFrame; sleep 3; hdiutil detach -force /tmp/fbf; done ;;
-            Windows) check dist/win-unpacked/FrameByFrame.exe ;;
-            Linux) check xvfb-run -a dist/linux-unpacked/framebyframe --no-sandbox ;;
+            macOS)
+              hdiutil create -quiet -size 20m -fs "MS-DOS FAT32" -volname "KIDSUSB" /tmp/usb.dmg || hdiutil create -quiet -size 60m -fs "MS-DOS FAT32" -volname "KIDSUSB" /tmp/usb.dmg
+              hdiutil attach -quiet -nobrowse /tmp/usb.dmg; ls /Volumes
+              for f in dist/*mac-x64.dmg dist/*older-Mac.dmg; do
+                hdiutil attach -quiet -nobrowse -mountpoint /tmp/fbf "$f"; codesign --verify --deep /tmp/fbf/FrameByFrame.app && echo "Signature is whole"
+                node check.mjs /tmp/fbf/FrameByFrame.app/Contents/MacOS/FrameByFrame /Volumes/KIDSUSB; sleep 3; hdiutil detach -force /tmp/fbf
+              done ;;
+            Windows) mkdir -p /c/usb; cmd //c "subst U: C:\\usb"; node check.mjs dist/win-unpacked/FrameByFrame.exe 'U:\' ;;
+            Linux) sudo mkdir -p "/media/$USER/KIDSUSB"; sudo mount -t tmpfs -o size=20m,uid=$(id -u) tmpfs "/media/$USER/KIDSUSB"; xvfb-run -a node check.mjs dist/linux-unpacked/framebyframe "/media/$USER/KIDSUSB" --no-sandbox ;;
           esac
       - uses: actions/upload-artifact@v4
         with:

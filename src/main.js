@@ -14,7 +14,7 @@ function h(tag, props, ...kids) {
   for (const k in props) { const v = props[k]; if (v == null) continue; if (k in e && k !== 'list' && !k.startsWith('aria')) e[k] = v; else e.setAttribute(k, v); }
   e.append(...kids.flat().filter(k => k != null && k !== false)); return e;
 }
-const PATHS = { camera: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l2-3h4l2 3"/><circle cx="12" cy="13" r="4"/>', play: '<path d="M7 4l13 8-13 8z" fill="currentColor"/>', stop: '<rect x="6" y="6" width="12" height="12" fill="currentColor"/>', title: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 9h8M12 9v6"/>', pen: '<path d="M4 20l1-5L16 4l4 4L9 19z"/>', screen: '<rect x="3" y="4" width="18" height="13" rx="1"/><path d="M8 21l2-4M16 21l-2-4M7 14l4-5 3 3 2-2 2 4"/>', star: '<path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/>', dropper: '<path d="M4 20l1-4 9-9 3 3-9 9z"/><path d="M13 6l5 5M15 8l3-3a2 2 0 013 3l-3 3"/>', undo: '<path d="M9 5L4 10l5 5"/><path d="M4 10h10a5 5 0 010 10h-3"/>', redo: '<path d="M15 5l5 5-5 5"/><path d="M20 10H10a5 5 0 000 10h3"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>', left: '<path d="M14 5l-7 7 7 7"/>', right: '<path d="M10 5l7 7-7 7"/>', film: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M8 5v14M16 5v14M3 12h5M16 12h5"/>', folder: '<path d="M3 6h6l2 3h10v11H3z"/>', loop: '<path d="M17 2l4 4-4 4"/><path d="M3 12v-2a4 4 0 014-4h14M7 22l-4-4 4-4"/><path d="M21 12v2a4 4 0 01-4 4H3"/>', more: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>', wipe: '<path d="M12 21V11"/><path d="M9 21h6"/><circle cx="12" cy="6" r="3"/><path d="M4 13l3 3M4 16l3-3M17 13l3 3M17 16l3-3"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', sound: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 010 6M19 6a8 8 0 010 12"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>', unlock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 017.5-2"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', down: '<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>' };
+const PATHS = { bucket: '<path d="M10 3l9 9-7 7a2 2 0 01-3 0l-6-6a2 2 0 010-3z"/><path d="M3 12h16M8 5L6 3"/><path d="M21 16c1 2 1 4 0 4s-1-2 0-4z"/>', flag: '<path d="M6 21V4h12l-3 4 3 4H6"/>', camera: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l2-3h4l2 3"/><circle cx="12" cy="13" r="4"/>', play: '<path d="M7 4l13 8-13 8z" fill="currentColor"/>', stop: '<rect x="6" y="6" width="12" height="12" fill="currentColor"/>', title: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 9h8M12 9v6"/>', pen: '<path d="M4 20l1-5L16 4l4 4L9 19z"/>', screen: '<rect x="3" y="4" width="18" height="13" rx="1"/><path d="M8 21l2-4M16 21l-2-4M7 14l4-5 3 3 2-2 2 4"/>', star: '<path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/>', dropper: '<path d="M4 20l1-4 9-9 3 3-9 9z"/><path d="M13 6l5 5M15 8l3-3a2 2 0 013 3l-3 3"/>', undo: '<path d="M9 5L4 10l5 5"/><path d="M4 10h10a5 5 0 010 10h-3"/>', redo: '<path d="M15 5l5 5-5 5"/><path d="M20 10H10a5 5 0 000 10h3"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>', left: '<path d="M14 5l-7 7 7 7"/>', right: '<path d="M10 5l7 7-7 7"/>', film: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M8 5v14M16 5v14M3 12h5M16 12h5"/>', folder: '<path d="M3 6h6l2 3h10v11H3z"/>', loop: '<path d="M17 2l4 4-4 4"/><path d="M3 12v-2a4 4 0 014-4h14M7 22l-4-4 4-4"/><path d="M21 12v2a4 4 0 01-4 4H3"/>', more: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>', wipe: '<path d="M12 21V11"/><path d="M9 21h6"/><circle cx="12" cy="6" r="3"/><path d="M4 13l3 3M4 16l3-3M17 13l3 3M17 16l3-3"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', sound: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 010 6M19 6a8 8 0 010 12"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>', unlock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 017.5-2"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', down: '<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>' };
 const ic = n => { const s = document.createElement('span'); s.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${PATHS[n]}</svg>`; return s.firstChild; };
 const btn = (label, onclick, icon, props) => h('button', { type: 'button', onclick, ...props }, icon && ic(icon), h('span', {}, label));
 const set = (id, icon, label) => $(id).replaceChildren(ic(icon), h('span', { className: 'l' }, label));
@@ -24,7 +24,7 @@ let p, sel = null, undo = [], redo = [], last = '', dirty = true, tab = null, bu
 const newName = async () => { let n = []; try { n = (await store.list()).map(m => m.name); } catch (e) { } let i = 1; while (n.includes('My movie' + (i > 1 ? ' ' + i : ''))) i++; return 'My movie' + (i > 1 ? ' ' + i : ''); };
 const isTitle = f => f.kind === 'title' || f.kind === 'credits', flip = () => p && p.mode === 'flip', page = () => ({ id: uid(), kind: 'page', paper: p.paper || '#ffffff', strokes: [] });
 const fresh = async mode => ({ ...(mode ? { mode, w: 1920, h: 1080 } : { w: 1280, h: 720 }), id: uid(), name: await newName(), created: Date.now(), modified: Date.now(), fps: 8, frames: [], clips: [], insertAt: null });
-const snap = () => JSON.stringify([p.frames, p.fps, p.insertAt, p.w, p.h, p.plate, p.smart, p.paper, p.clips]);
+const snap = () => JSON.stringify([p.frames, p.fps, p.insertAt, p.w, p.h, p.plate, p.smart, p.paper, p.clips, p.line || null]);
 const at = () => p.insertAt == null ? p.frames.length : Math.min(p.insertAt, p.frames.length);
 const cur = () => stk ? stk.page : p.frames.find(f => f.id === sel);
 // ---------- Stickers ----------
@@ -32,11 +32,11 @@ const cur = () => stk ? stk.page : p.frames.find(f => f.id === sel);
 let shelf = [], stk = null;
 const known = list => (list || []).forEach(d => P.art.set(d.id, d));
 function openSticker(d) {
-  const a = p.w / p.h, list = d ? JSON.parse(JSON.stringify(d.strokes)).map(s => (s.p = s.p.map((v, i) => i % 2 ? v : .5 + (v - .5) * d.a / a), s)) : [];
+  const a = p.w / p.h, list = d ? JSON.parse(JSON.stringify(d.strokes)).map(s => (s.p = s.p.map((v, i) => i % 2 ? v : .5 + (v - .5) * d.a / a), s.r && s.t === 'fill' && (s.r = s.r.map(q => q.map((v, i) => i % 2 ? v : Math.round(5000 + (v - 5000) * d.a / a)))), s)) : [];
   stopPlay(); drawing.cur = drawing.hover = null; drawing.t = 'pen'; stk = { of: d || null, page: { id: 'sticker', kind: 'page', sticker: true, strokes: list }, last: JSON.stringify(list), undo: [], redo: [] }; tab = 'draw'; sheet();
   tip(d ? '' : 'Draw your sticker. The checkered part stays see-through.', null, 8000);
 }
-function sheet() { ['bMore', 'bMovies', 'bExport', 'name', 'dock'].forEach(i => $(i).inert = !!stk); document.querySelector('footer').inert = !!stk; document.body.classList.toggle('stk', !!stk); dirty = true; panel(); refresh(); }
+function sheet() { ['bMore', 'bMovies', 'bExport', 'bSave', 'saves', 'name', 'dock'].forEach(i => $(i).inert = !!stk); document.querySelector('footer').inert = !!stk; document.body.classList.toggle('stk', !!stk); dirty = true; panel(); refresh(); }
 async function keepSticker() {
   const a = p.w / p.h, list = stk.page.strokes, box = P.artBox(list, a); if (!box) return tip('Draw something first.');
   const d = { id: 'my' + uid(), a, strokes: prune(list, a), box }, i = stk.of ? shelf.findIndex(x => x.id === stk.of.id) : -1; known([d]); i < 0 ? shelf.push(d) : shelf[i] = d; // stickers already placed keep their old look
@@ -61,16 +61,45 @@ function commit(blobs) {
 function travel(from, to) {
   if (stk) { const [a, b] = from === undo ? [stk.undo, stk.redo] : [stk.redo, stk.undo]; if (!a.length) return; b.push(stk.last); stk.last = a.pop(); stk.page.strokes = JSON.parse(stk.last); dirty = true; panel(); return refresh(); }
   if (!from.length || playing) return; to.push(last); last = from.pop(); const was = p.frames.indexOf(cur());
-  [p.frames, p.fps, p.insertAt, p.w, p.h, p.plate, p.smart, p.paper, p.clips] = JSON.parse(last); if (!clip()) clipId = null;
+  [p.frames, p.fps, p.insertAt, p.w, p.h, p.plate, p.smart, p.paper, p.clips, p.line] = JSON.parse(last); if (!clip()) clipId = null;
   if (!cur()) sel = flip() ? p.frames[Math.max(0, Math.min(was, p.frames.length - 1))].id : null; layout(); save(); refresh(); panel();
 }
 async function load(q) {
-  stopPlay(); p = q; const all = p.clips || [], fits_ = all.filter(c => c.key || FX[c.fx]), lost = all.length - fits_.length; p.clips = fits_; clipId = null; fits_.forEach(c => { if (c.fx === 'fart' && c.name === 'Reverb fart') c.name = FX.fart[0]; }); // its name before there were three known(Object.values(p.art || {})); toy.green = !!p.gs; sel = null; undo = []; redo = []; LS.set('last', p.id); drawing.cur = null; tip('');
+  stopPlay(); p = q; const all = p.clips || [], fits_ = all.filter(c => c.key || FX[c.fx]), lost = all.length - fits_.length; p.clips = fits_; p.saves = p.saves || []; clipId = null; fits_.forEach(c => { if (c.fx === 'fart' && c.name === 'Reverb fart') c.name = FX.fart[0]; }); /* its name before there were three */ known(Object.values(p.art || {})); toy.green = !!p.gs; sel = null; undo = []; redo = []; LS.set('last', p.id); drawing.cur = null; tip('');
   if (flip()) { cam.off(); if (!p.frames.length) p.frames.push(page()); sel = p.frames[p.frames.length - 1].id; tab = 'draw'; drawing.t = 'pen'; drawing.c = '#111111'; if (p.frames.length === 1) tip('Draw something, then press the red button for a new page.', null, 9000); }
   else { if (tab === 'draw') tab = null; if (cam.state === 'off' && LS.get('camOn') && !__PREVIEW__) cam.start(undefined, true); }
   document.body.classList.toggle('flip', flip()); last = snap(); $('name').value = p.name; pics.clear(); layout(); refresh(); panel();
   try { const u = store.used(p), junk = (await store.blobKeys(p.id)).filter(k => !u.has(k)); if (junk.length) await store.removeBlobs(junk); } catch (e) { }
   readyClips(); if (lost) tip(`${lost} sound${lost > 1 ? 's' : ''} in this movie ${lost > 1 ? 'are' : 'is'} no longer in the app, so ${lost > 1 ? 'they were' : 'it was'} taken off the timeline.`, null, 9000);
+}
+
+// ---------- Save states ----------
+// Each save is the whole movie at one moment. p.saves lists them: { n: '5.1', k: where it is stored, t: when, h: a fingerprint of the content, l: the line it belongs to }.
+// p.line is the run of saves being added to: pre is the start of their names ('' or '5.') and from is the save it grew out of. Going back starts a new line, and no save is ever replaced.
+const ROOT = { id: '', pre: '', from: '' }, line = () => p.line || ROOT;
+const print = () => { const s = last.slice(0, -JSON.stringify(p.line || null).length - 2).split(p.id).join(''); let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a, 33) ^ c; b = Math.imul(b, 31) + c | 0; } return s.length + '.' + (a >>> 0) + '.' + (b >>> 0); };
+const inLine = pre => p.saves.filter(v => v.n.startsWith(pre) && !v.n.slice(pre.length).includes('.')).map(v => +v.n.slice(pre.length));
+const byName = (a, b) => { const x = a.n.split('.'), y = b.n.split('.'); for (let i = 0; i < Math.min(x.length, y.length); i++) if (x[i] !== y[i]) return x[i] - y[i]; return x.length - y.length; };
+async function makeSave() {
+  if (stk || busy || drawing.cur) return; if (playing) { const v = playing.voice; stopPlay(); if (v) await v.done; } if (!p.frames.length) return tip('Add something to your movie first, then save it.');
+  commit(); const l = line(), n = l.pre + (Math.max(0, ...inLine(l.pre)) + 1), k = p.id + '/' + uid(), blob = new Blob([JSON.stringify({ s: JSON.parse(last), gs: p.gs || null })]);
+  const keep_ = new Set(p.kept || []), all = store.used({ ...p, saves: [], kept: [] }); all.forEach(x => { if (!x.endsWith('~')) keep_.add(x); }); p.kept = [...keep_];
+  p.saves.push({ n, k, t: Date.now(), h: print(), l: l.id }); mem.set(k, blob); savesUI(); const ok = await save({ [k]: blob }); if (ok) mem.delete(k);
+  tip(ok ? `Save ${n} made.` : `Save ${n} could not be stored on this computer, so it will be gone when the app closes.`, null, ok ? 2500 : 9000);
+}
+async function goTo(n) {
+  const v = p.saves.find(x => x.n === n), q = p; if (!v || stk || busy || drawing.cur) return; if (playing) { const r = playing.voice; stopPlay(); if (r) await r.done; } hush();
+  let d; try { d = JSON.parse(await (await getBlob(v.k)).text()); } catch (e) { console.error(e); return tip(`Save ${n} could not be opened.`); } if (p !== q) return;
+  const was = p.frames.indexOf(cur()), cut = n.lastIndexOf('.') + 1, pre = n.slice(0, cut), newest = Math.max(...inLine(pre)) === +n.slice(cut) && !p.saves.some(x => x.n.startsWith(n + '.'));
+  commit(); [p.frames, p.fps, p.insertAt, p.w, p.h, p.plate, p.smart, p.paper, p.clips] = d.s; p.gs = d.gs; toy.green = tab === 'green' || !!p.gs;
+  p.line = { id: uid(), pre: newest ? pre : n + '.', from: n }; picks.clear(); clipId = null; if (!cur()) sel = flip() ? p.frames[P.clamp(was, 0, p.frames.length - 1)].id : null; anchor = sel;
+  commit(); layout(); panel(); readyClips(); tip(`Back at Save ${n}. ${mac ? '⌘Z' : 'Ctrl+Z'} returns to where you were.`, null, 5000);
+}
+// The list in the top bar. Its closed label says where the movie is now.
+let savesSig = ''; function savesUI() {
+  const el = $('saves'), now = print(), same = p.saves.filter(v => v.h === now).pop(), l = line(), base = same || p.saves.filter(v => v.l === l.id).pop(), from = base ? base.n : l.from, sig = p.id + p.saves.length + (same ? 'at' : 'after') + from; if (sig === savesSig) return; savesSig = sig;
+  const today = new Date().toDateString(), when = t => { const d = new Date(t); return d.toDateString() === today ? d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : d.toLocaleDateString([], { month: 'short', day: 'numeric' }); };
+  el.replaceChildren(h('option', { value: '', hidden: true }, !p.saves.length ? 'No saves yet' : same ? `At Save ${from}` : from ? `Changed since Save ${from}` : 'Before the first save'), ...[...p.saves].sort(byName).map(v => h('option', { value: v.n }, '\u2003'.repeat(v.n.split('.').length - 1) + `Save ${v.n} (${when(v.t)})`))); el.value = ''; el.disabled = !p.saves.length;
 }
 
 // ---------- Picture cache ----------
@@ -178,7 +207,11 @@ function fill(f) {
   if (!f || f.kind !== 'page' || !LS_.carry || f.strokes.length || f.blank) return false; const q = p.frames[p.frames.indexOf(f) - 1];
   if (!q || q.kind !== 'page' || !q.strokes.length) return false; f.strokes = [...JSON.parse(JSON.stringify(prune(q.strokes, p.w / p.h))), { t: 'page', p: [] }]; return true;
 }
-function trace(W, H, f) { const q = p.frames[p.frames.indexOf(f) - 1]; if (q && q.strokes && q.strokes.length) { sg.globalAlpha = .28; P.strokes(sg, q.strokes, W, H); sg.globalAlpha = 1; } }
+function trace(W, H, f) { // never over this picture's own drawing, so its colors stay true
+  const q = p.frames[p.frames.indexOf(f) - 1]; if (!q || !q.strokes || !q.strokes.length) return; if (!remC || remC.width !== W || remC.height !== H) { remC = P.canvas(W, H); inkC = P.canvas(W, H); }
+  const g = remC.getContext('2d'), k = inkC.getContext('2d'); k.clearRect(0, 0, W, H); P.strokes(k, drawing.cur ? [...(f.strokes || []), drawing.cur] : f.strokes, W, H); for (let x = 0; x < 7; x++) k.drawImage(inkC, 0, 0);
+  g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); P.strokes(g, q.strokes, W, H); g.globalCompositeOperation = 'destination-out'; g.drawImage(inkC, 0, 0); sg.globalAlpha = .28; sg.drawImage(remC, 0, 0); sg.globalAlpha = 1;
+}
 
 // ---------- Settings kept on this computer ----------
 const LS_ = Object.assign({ tidyOut: false, carry: true, spill: true, hear: false, recHere: false, tidy: true, shapes: true, smooth: 1, ghost: 35, ghostN: 1, grid: false, steady: true, more: false, click: true }, LS.get('set', {}));
@@ -557,7 +590,7 @@ function refresh() {
   const sl = flip() ? 'New page' : f && !playing ? 'Back to camera' : cam.state === 'off' && !playing ? 'Turn on camera' : 'Take photo'; $('snap').replaceChildren(...(sl === 'Take photo' ? [] : [ic(flip() ? 'plus' : 'camera')])); $('snap').title = sl; $('snap').setAttribute('aria-label', sl); $('snap').className = sl === 'Take photo' || flip() ? '' : 'idle'; $('snap').disabled = live && cam.state !== 'on' && cam.state !== 'off';
   $('wrap').className = dropper ? 'pick' : f && !playing && (canDraw(f) || tab === 'out' && f.kind === 'photo' && (f.plate || p.plate)) ? 'draw' : picking ? 'pick' : live && cam.practice && cam.state === 'on' ? 'hand' : '';
   acts.undo.disabled = !undo.length; acts.redo.disabled = !redo.length; acts.del.disabled = f || clip() ? false : !at(); acts.del.title = clip() ? 'Delete this sound' : many ? `Delete ${g.length} highlighted frames` : f ? 'Delete this picture' : 'Delete the last picture'; acts.copy.disabled = !f; acts.left.disabled = !f || g.every((x, k) => p.frames[k] === x); acts.right.disabled = !f || g.every((x, k) => p.frames[n - g.length + k] === x); acts.here.disabled = !f; acts.end.hidden = p.insertAt == null;
-  const secs = total(); if (!playing) { const pn = p.frames.filter(f => !isTitle(f)).length; $('info').textContent = many ? `${g.length} frames highlighted` : `${pn} ${flip() ? 'page' : 'photo'}${pn === 1 ? '' : 's'}, ${secs.toFixed(secs < 1 ? 2 : 1)} seconds`; }
+  savesUI(); document.body.classList.toggle('pour', drawing.t === 'fill'); const secs = total(); if (!playing) { const pn = p.frames.filter(f => !isTitle(f)).length; $('info').textContent = many ? `${g.length} frames highlighted` : `${pn} ${flip() ? 'page' : 'photo'}${pn === 1 ? '' : 's'}, ${secs.toFixed(secs < 1 ? 2 : 1)} seconds`; }
 }
 const acts = {};
 [['undo', 'Undo', () => travel(undo, redo), 'undo'], ['redo', 'Redo', () => travel(redo, undo), 'redo'], ['del', 'Delete', removeFrame, 'trash'], ['copy', 'Copy', copyFrame, 'copy'], ['left', 'Move', () => nudge(-1), 'left'], ['right', 'Move', () => nudge(1), 'right'], ['here', 'Add here', cameraHere, 'camera'], ['end', 'To end', () => { p.insertAt = null; sel = null; commit(); }, 'right']]
@@ -658,8 +691,8 @@ const PANELS = {
     return [head(editing ? (d.kind === 'title' ? 'Title' : 'Credits') : 'Titles'), cards];
   },
   draw() {
-    const f = cur(), D = drawing; if (!f) return [head('Draw'), h('p', {}, 'Take a photo first, or click one below. Then draw right on it.')]; const pg = f.kind === 'page', tools = [['pen', 'Pen'], ['laser', 'Laser'], ...(stk ? [] : [['stamp', 'Stickers']]), ['erase', 'Eraser']];
-    const kit = [choose(tools, D.t, v => { D.t = v; sure = ''; panel(); }), D.t === 'stamp' ? stickerUI() : D.t === 'erase' ? brushUI([['erase', 'Erase'], ['mend', 'Bring back']], 'rub', 'rubSize', 'Show erased area in red')
+    const f = cur(), D = drawing; if (!f) return [head('Draw'), h('p', {}, 'Take a photo first, or click one below. Then draw right on it.')]; const pg = f.kind === 'page', tools = [['pen', 'Pen'], ['laser', 'Laser'], ['fill', 'Fill'], ...(stk ? [] : [['stamp', 'Stickers']]), ['erase', 'Eraser']];
+    const kit = [choose(tools, D.t, v => { D.t = v; sure = ''; panel(); refresh(); }), D.t === 'stamp' ? stickerUI() : D.t === 'fill' ? [swatches(), h('p', { className: 's' }, 'Click inside a closed shape to fill it. If the color spills out, undo it and close the gap in the line.')] : D.t === 'erase' ? brushUI([['erase', 'Erase'], ['mend', 'Bring back']], 'rub', 'rubSize', 'Show erased area in red')
       : [swatches(), field('Size', h('input', { type: 'range', min: 1, max: 100, value: D.size, oninput: e => D.size = +e.target.value })), ...smoothing()]].flat();
     if (stk) return [h('h2', {}, stk.of ? 'Change sticker' : 'New sticker'), h('div', { className: 'row' }, btn('Save sticker', keepSticker, 'star', { className: 'go' }), btn('Cancel', () => { stk = null; drawing.t = 'stamp'; sheet(); tip(''); }, 'x')), ...kit, h('div', { className: 'row' }, btn('Undo', () => travel(undo, redo), 'undo'), btn('Clear drawing', () => { f.strokes = []; commit(); panel(); }, 'trash', { disabled: !f.strokes.length }))];
     return [head('Draw'), ...kit,
@@ -721,7 +754,7 @@ const canDraw = f => !!f && tab !== 'out' && (tab === 'draw' || f.kind === 'page
 const rubbing = () => tab === 'out' || drawing.t === 'erase';
 const brushOf = () => rubbing() ? .008 + ((tab === 'out' ? drawing.outSize : drawing.rubSize) / 100) ** 1.6 * .3 : .004 + (drawing.size / 100) ** 1.6 * .12;
 // A ring under the pointer shows how big the brush is.
-stage.addEventListener('pointermove', e => { const r = $('ring'), on = $('wrap').className === 'draw' && !(tab !== 'out' && drawing.t === 'stamp') && !playing; r.hidden = !on; if (on) { const b = stage.getBoundingClientRect(), d = Math.max(4, brushOf() * b.height); r.className = rubbing() && drawing.shape === 'square' ? 'sq' : ''; r.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - b.left - d / 2}px;top:${e.clientY - b.top - d / 2}px;transform:rotate(${r.className ? drawing.angle : 0}deg)`; } });
+stage.addEventListener('pointermove', e => { const r = $('ring'), on = $('wrap').className === 'draw' && !(tab !== 'out' && /stamp|fill/.test(drawing.t)) && !playing; r.hidden = !on; if (on) { const b = stage.getBoundingClientRect(), d = Math.max(4, brushOf() * b.height); r.className = rubbing() && drawing.shape === 'square' ? 'sq' : ''; r.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - b.left - d / 2}px;top:${e.clientY - b.top - d / 2}px;transform:rotate(${r.className ? drawing.angle : 0}deg)`; } });
 // A square looks the same every quarter turn, so its angle runs from -45 to 45.
 function turnSquare(a) { drawing.angle = ((Math.round(a) + 45) % 90 + 90) % 90 - 45; if ($('sqTurn')) { $('sqTurn').value = drawing.angle; $('sqV').textContent = drawing.angle + '°'; } if ($('ring').className) $('ring').style.transform = `rotate(${drawing.angle}deg)`; }
 let scrolled = 0; // about 5 degrees a notch; a slow trackpad scroll adds up to single degrees
@@ -738,6 +771,7 @@ stage.addEventListener('pointerdown', e => {
   if (f && tab === 'out' && f.kind === 'photo' && (f.plate || p.plate)) {
     e.preventDefault(); stage.setPointerCapture(e.pointerId); pic((f.plate || p.plate) + '~'); drawing.cur = { t: drawing.mode, s: +brushOf().toFixed(5), f: drawing.soft / 100, ...(drawing.shape === 'square' ? { q: 1, a: drawing.angle } : {}), p: [x, y] }; dirty = true;
   } else if (canDraw(f)) { tip(''); if (drawing.t === 'stamp' && !P.art.has(drawing.id)) return tip(shelf.length ? 'Choose a sticker first.' : 'Make a sticker first.');
+    if (drawing.t === 'fill') { e.preventDefault(); const n = (stk ? [f] : each()).filter(q => P.bucket(q.strokes = q.strokes || [], x, y, p.w / p.h, drawing.c)).length; if (n) { commit(); dirty = true; if (tab === 'draw') panel(); } return; } // every highlighted frame is filled by its own drawing
     e.preventDefault(); stage.setPointerCapture(e.pointerId); const D = drawing, s = brushOf();
     if (D.t === 'stamp') { p.art = p.art || {}; p.art[D.id] = P.art.get(D.id); D.cur = stampOf(x, y); return dirty = true; } // the movie keeps its own copy, so it still works if the sticker is deleted
     D.cur = { t: D.t === 'erase' ? D.rub : D.t, s: +s.toFixed(5), p: [x, y], ...(D.t === 'erase' ? { ...(D.soft ? { f: D.soft / 100 } : {}), ...(D.shape === 'square' ? { q: 1, a: D.angle } : {}) } : { c: D.c }) }; dirty = true;
@@ -772,6 +806,39 @@ async function saveFile(name, blob) {
   if (__PREVIEW__) { if (!claudeSave) return tip('Saving files is not available in this preview.'), false; try { await claudeSave.save({ filename: name, data: blob }); return true; } catch (e) { return false; } }
   const u = URL.createObjectURL(blob); h('a', { href: u, download: name }).click(); setTimeout(() => URL.revokeObjectURL(u), 60000); return true;
 }
+// ---------- Where files are saved ----------
+// The installed app offers folders and plugged-in drives. In a browser, the browser decides.
+const desk = !__PREVIEW__ && window.desk || null;
+const roomy = n => n == null ? '' : n > 1e9 ? ` (${(n / 1e9).toFixed(n > 1e10 ? 0 : 1)} GB free)` : ` (${Math.round(n / 1e6)} MB free)`;
+const WHY = { ENOSPC: 'There isn’t enough space there. Choose another place, or free up some space.', ENOENT: 'That place isn’t there any more. If it’s a drive, plug it back in or choose another place.', EIO: 'The drive stopped answering. Plug it in again and try once more.', EFBIG: 'This file is too big for that drive. Drives set up as FAT32 can’t hold files over 4 GB.', EACCES: 'This computer doesn’t allow saving there. Choose another place.', EPERM: 'This computer doesn’t allow saving there. Choose another place.', EROFS: 'That drive can’t be written to. Choose another place.' };
+// A "Save to" menu with a save button. file() gives [name, blob] when it is time to save.
+function saveUI(label, file) {
+  const word = h('p', { className: 's', role: 'status' }), line = (...k) => word.replaceChildren(...k), go = btn(label, save_, 'down', { className: 'go' }); let busy_ = false, sig = '';
+  if (!desk) return [h('div', { className: 'row' }, go), __PREVIEW__ && h('p', { className: 's' }, 'In the installed app, you can choose the folder or drive here.'), word];
+  const pick = h('select', { onchange: async () => { const d = pick.value; if (d) await desk.use(d); else { const r = await desk.choose(); if (r && r.error) line(WHY[r.error] || WHY.EACCES); } sig = ''; look(); } });
+  // Looks again every two seconds, so a drive shows up when it is plugged in.
+  async function look() {
+    if (busy_) return; const r = await desk.places(), s = JSON.stringify(r.list.map(x => [x.dir, roomy(x.free)])) + r.now + r.gone; if (s === sig || document.activeElement === pick && sig) return; sig = s;
+    pick.replaceChildren(...r.list.map(x => h('option', { value: x.dir, title: x.dir }, x.name + roomy(x.free))), h('option', { value: '' }, 'Another folder or drive…')); pick.value = r.now; if (r.gone) line(`${r.gone} isn’t plugged in right now, so another place is chosen.`);
+  }
+  look(); const t = setInterval(() => pick.isConnected ? look() : clearInterval(t), 2000); async function save_() {
+    if (!desk) { go.disabled = true; line('Getting it ready'); try { const [name, blob] = await file(); line(await saveFile(name, blob) ? 'Saved.' : ''); } catch (e) { console.error(e); line('It could not be saved. Try again.'); } go.disabled = false; return; }
+    if (busy_) return; busy_ = true; go.disabled = pick.disabled = true; line('Getting it ready'); let id, r;
+    try {
+      const [name, blob] = await file(), dir = pick.value, say_ = (r = await desk.begin(dir, name, blob.size)).error; if (say_) throw r; id = r.id;
+      for (let at = 0, n = 8e6; at < blob.size; at += n) { if (!go.isConnected) { await desk.cancel(id); return; } r = await desk.write(id, await blob.slice(at, at + n).arrayBuffer()); if (r.error) throw r; line(`Saving ${Math.min(100, Math.round((at + n) / blob.size * 100))}%`); }
+      r = await desk.end(id); if (r.error) throw r; const f = r.file; line('Saved as ', h('b', {}, f.split(/[\\/]/).pop()), ` in ${pick.selectedOptions[0].textContent.replace(/ \([\d.]+ [GM]B free\)$/, '')}. `, btn('Show it', () => desk.show(f), 'folder'));
+    } catch (e) { console.warn('save', e); if (id) desk.cancel(id); line(WHY[e.error] || 'It could not be saved there. Choose another place and try again.'); }
+    busy_ = false; go.disabled = pick.disabled = false; sig = ''; look();
+  }
+  return [field('Save to', pick), h('div', { className: 'row' }, go), word];
+}
+// Opens a project from a video saved with its project, or from a project file, as a new movie here.
+async function loadProject(file) {
+  const end = t => { if (dlg.open) dlg.close(); tip(t, null, 9000); }; if (dlg.open) dialog([dhead('Loading'), h('p', { role: 'status' }, 'Bringing in the project.')]);
+  try { const inside = await store.findProject(file); if (!inside) return end('There is no project inside that file. When you save the video, tick “Include the whole project”.'); await saving; const q = await store.unpack(inside, uid()); await load(q); end(`${q.name} is loaded and ready to edit.`); }
+  catch (e) { console.error(e); end(e && e.name === 'QuotaExceededError' ? 'This computer doesn’t have enough space for that project.' : 'That project could not be opened. The file may be damaged or only partly copied.'); }
+}
 function exportCard() {
   stopPlay(); if (!p.frames.length) return; let size = 1080; const secs = total();
   dialog([dhead('Make movie'), h('p', {}, `“${p.name}” is ${secs.toFixed(1)} seconds long. It will be an MP4 you can send to family.`), choose([[1080, 'Big (best for TV)'], [720, 'Medium (easy to send)']], size, v => size = v),
@@ -795,7 +862,9 @@ async function render(size) {
       },
     });
     if (stop || !movie) return; const url = URL.createObjectURL(movie), name = safeName(p.name) + '.mp4';
-    dialog([dhead('Your movie is ready'), h('video', { src: url, controls: true, autoplay: true, loop: true, playsInline: true }), lost.size && h('p', {}, `${lost.size} photos could not be found and are black.`), h('div', { className: 'row' }, btn('Save movie', () => saveFile(name, movie), 'down', { className: 'go' }), h('span', {}, `${W} × ${H}, ${(movie.size / 1e6).toFixed(1)} MB`))], () => URL.revokeObjectURL(url));
+    let whole = false; const more_ = h('p', { className: 's', hidden: true }, 'It plays like any video, and FrameByFrame on another computer can load it and change everything: photos, drawings, sounds and saves. The file is bigger. Copy it with a drive or send the file itself, because apps that shrink videos take the project out.');
+    dialog([dhead('Your movie is ready'), h('video', { src: url, controls: true, autoplay: true, loop: true, playsInline: true }), lost.size && h('p', {}, `${lost.size} photos could not be found and are black.`), h('p', { className: 's' }, `${W} × ${H}, ${Math.max(.1, movie.size / 1e6).toFixed(1)} MB`), check('Include the whole project', whole, v => { whole = v; more_.hidden = !v; }), more_,
+      ...saveUI('Save movie', async () => whole ? [safeName(p.name) + ' with project.mp4', await store.withProject(movie, JSON.parse(JSON.stringify(p)), getBlob)] : [name, movie])], () => URL.revokeObjectURL(url));
     window.__movie = movie;
   } catch (e) { console.error(e); if (!stop) dialog([dhead('The movie did not finish'), h('p', {}, 'Your photos are safe. Try the Medium size, or close other programs and try again.'), btn('Try again', exportCard, 'film')]); }
 }
@@ -804,11 +873,12 @@ async function moviesCard() {
   const rows = all.map(m => {
     const c = P.canvas(192, 108), f = m.frames.find(x => x.kind === 'photo') || m.frames[0]; if (f) (async () => { const b = f.img && await getBlob(f.img + '~'), im = b && await createImageBitmap(b); P.frame(c.getContext('2d'), 192, 108, { ...f, gs: null, out: [], strokes: f.kind === 'page' ? f.strokes : [] }, im); })().catch(() => { });
     const row = h('div', {}, c, h('span', { className: 'w' }, h('b', {}, m.name), h('small', {}, `${m.mode === 'flip' ? 'Flipbook, ' : ''}${m.frames.length} ${m.mode === 'flip' ? 'page' : 'picture'}${m.frames.length === 1 ? '' : 's'}, ${new Date(m.modified).toLocaleDateString()}`)), m.id === p.id ? h('span', {}, 'Open now') : btn('Open', () => { load(m); dlg.close(); }),
-      h('button', { type: 'button', className: 'adv', 'aria-label': 'Back up ' + m.name, title: 'Back up to a file', onclick: async () => saveFile(safeName(m.name) + '.framebyframe', await store.pack(m)) }, ic('down')),
+      btn('Duplicate', async e => { const b = e.target.closest('button'); b.disabled = true; b.lastChild.textContent = 'Copying'; const names = all.map(x => x.name), root = m.name.replace(/ copy( \d+)?$/, ''); let i = 1, name; do name = root.slice(0, 52) + ' copy' + (i > 1 ? ' ' + i : ''); while (names.includes(name) && i++); try { await store.duplicate(JSON.parse(JSON.stringify(m.id === p.id ? p : m)), uid(), getBlob, { name, created: Date.now(), modified: Date.now() }); moviesCard(); } catch (x) { console.error(x); dialog([dhead('The copy was not made'), h('p', {}, 'This computer may be out of space. Your movie is safe.'), btn('My movies', moviesCard, 'folder')]); } }, null, { 'aria-label': 'Duplicate ' + m.name, title: 'Make a complete copy' }),
+      h('button', { type: 'button', className: 'adv', 'aria-label': 'Back up ' + m.name, title: 'Back up to a file', onclick: () => dialog([dhead('Back up ' + m.name), h('p', {}, 'This file holds the whole project, without a video. FrameByFrame on any computer can load it.'), ...saveUI('Save project file', async () => [safeName(m.name) + '.framebyframe', await store.pack(m, getBlob)]), btn('My movies', moviesCard, 'left')]) }, ic('down')),
       h('button', { type: 'button', 'aria-label': 'Delete ' + m.name, onclick: () => row.replaceChildren(h('span', { className: 'w' }, `Delete “${m.name}” forever?`), btn('Keep', moviesCard), btn('Delete', async () => { await store.remove(m.id); if (m.id === p.id) await load(await fresh()); moviesCard(); }, 'trash', { className: 'go' })) }, ic('trash')));
     return row;
   });
-  dialog([dhead('My movies'), h('div', { className: 'row' }, btn('New movie', async () => { await load(await fresh()); dlg.close(); }, 'camera', { className: 'go' }), btn('New flipbook', async () => { await load(await fresh('flip')); dlg.close(); }, 'pen'), btn('Open a backup file', () => pickFile('.framebyframe,.nudge', false, async fs => { try { await load(await store.unpack(fs[0], uid())); dlg.close(); } catch (e) { console.error(e); tip('That backup could not be opened.'); dlg.close(); } }), 'folder', { className: 'adv' })), rows.length ? h('div', { className: 'movies' }, rows) : h('p', {}, 'No saved movies yet.'), h('p', { className: 's' }, 'Movies stay on this computer. Nothing is sent anywhere.')]);
+  dialog([dhead('My movies'), h('div', { className: 'row' }, btn('New movie', async () => { await load(await fresh()); dlg.close(); }, 'camera', { className: 'go' }), btn('New flipbook', async () => { await load(await fresh('flip')); dlg.close(); }, 'pen'), btn('Load a project', () => pickFile('.mp4,.framebyframe,.nudge', false, fs => loadProject(fs[0])), 'folder', { title: 'Load a video that was saved with its project, or a project file' })), rows.length ? h('div', { className: 'movies' }, rows) : h('p', {}, 'No saved movies yet.'), h('p', { className: 's' }, 'Movies stay on this computer. Nothing is sent anywhere.')]);
 }
 
 // ---------- Camera messages ----------
@@ -837,6 +907,7 @@ cam.video.addEventListener('resize', () => p && refresh()); cam.video.addEventLi
 
 // ---------- Buttons and keys ----------
 set('bMovies', 'folder', 'My movies'); set('bMore', 'more', 'More tools'); set('bExport', 'film', 'Make movie');
+set('bSave', 'flag', 'Save'); $('bSave').title = `Make a save you can come back to (${mac ? '⌘S' : 'Ctrl+S'})`; $('bSave').onclick = makeSave; $('saves').onchange = e => { const n = e.target.value; e.target.value = ''; if (n) goTo(n); };
 $('bMovies').onclick = moviesCard; $('bExport').onclick = exportCard; $('snap').onclick = shoot; $('play').onclick = () => play();
 const more = v => { document.body.classList.toggle('more', v); $('bMore').setAttribute('aria-pressed', v); if (!v && tab === 'green') { tab = null; p && panel(); } };
 $('bMore').onclick = () => { setting('more', !LS_.more); more(LS_.more); requestAnimationFrame(layout); }; 
@@ -852,7 +923,7 @@ let keys = false; addEventListener('pointerdown', () => keys = false, true); add
 addEventListener('click', e => { if (!keys && e.detail && !dlg.open) { const t = e.target.closest('button,input[type=range],input[type=checkbox]'); t && t.blur(); } });
 addEventListener('keydown', e => {
   const t = e.target; if (dlg.open || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' && !mod(e) || t.tagName === 'INPUT' && /text|number/.test(t.type)) return;
-  const k = e.key; if (mod(e)) { if (k.toLowerCase() === 'a' && !stk) { e.preventDefault(); pickAll(); } else if (k.toLowerCase() === 'z' || e.code === 'KeyZ' && !/^[a-z]$/i.test(k)) { e.preventDefault(); e.shiftKey ? travel(redo, undo) : travel(undo, redo); } else if (k.toLowerCase() === 'y') { e.preventDefault(); travel(redo, undo); } return; }
+  const k = e.key; if (mod(e)) { if (k.toLowerCase() === 's') { e.preventDefault(); if (!e.repeat) makeSave(); } else if (k.toLowerCase() === 'a' && !stk) { e.preventDefault(); pickAll(); } else if (k.toLowerCase() === 'z' || e.code === 'KeyZ' && !/^[a-z]$/i.test(k)) { e.preventDefault(); e.shiftKey ? travel(redo, undo) : travel(undo, redo); } else if (k.toLowerCase() === 'y') { e.preventDefault(); travel(redo, undo); } return; }
   if (e.altKey) return; if (stk && !/^[[\]]$/.test(k) && !(keys && /BUTTON|INPUT/.test(t.tagName))) { if (k === ' ') e.preventDefault(); return; }
   if (k === ' ' || k === 'Enter') { if (keys && /BUTTON|INPUT/.test(t.tagName)) return; e.preventDefault(); if (!e.repeat) shoot(); return; }
   if ((k === 'ArrowLeft' || k === 'ArrowRight') && !e.shiftKey && aiming()) { e.preventDefault(); if (!e.repeat) startSpin(k === 'ArrowRight' ? 1 : -1, k); return; }
@@ -860,7 +931,7 @@ addEventListener('keydown', e => {
   const go = { ArrowLeft: () => clip() ? moveClip(-1) : e.shiftKey ? nudge(-1) : step(-1), ArrowRight: () => clip() ? moveClip(1) : e.shiftKey ? nudge(1) : step(1), Backspace: () => !e.repeat && removeFrame(), Delete: () => !e.repeat && removeFrame(), p: () => !e.repeat && play(), l: () => !e.repeat && p.frames.length && toggleLoop(), d: () => copyFrame(), Escape: () => dropper ? stopDrop() : playing ? halt() : clip() ? pickClip(null) : picks.size && select(sel), '[': () => resize(-5), ']': () => resize(5) }[k.length === 1 ? k.toLowerCase() : k];
   if (go) { e.preventDefault(); go(); }
 });
-addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); const f = [...e.dataTransfer.files]; if (f.some(x => /^image/.test(x.type))) importPhotos(f); else if (f.some(x => /^audio/.test(x.type)) && !playing && !stk) addFile(f.find(x => /^audio/.test(x.type))); });
+addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); const f = [...e.dataTransfer.files], pr = f.find(x => /\.(mp4|framebyframe|nudge)$/i.test(x.name)); if (pr) { if (!playing && !stk && !busy && !dlg.open) loadProject(pr); } else if (f.some(x => /^image/.test(x.type))) importPhotos(f); else if (f.some(x => /^audio/.test(x.type)) && !playing && !stk) addFile(f.find(x => /^audio/.test(x.type))); });
 addEventListener('beforeunload', e => { if (dead && p.frames.length) e.preventDefault(); });
 document.fonts && document.fonts.ready.then(() => { cells.forEach(li => li.sig = ''); if (p) refresh(); dirty = true; });
 
