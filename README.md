@@ -30,13 +30,11 @@ From version 0.5.0 on, the installed app looks for a new release when it opens a
 
 After an update, a **What's new** window lists the changes. Its text is in `src/news.js`.
 
-## Make a new release
+## Releases
 
-1. Change `version` in `desktop/package.json`, add the changes to `src/news.js`, and commit both.
-2. On GitHub, open **Releases**, choose **Draft a new release**, type a matching new tag such as `v0.1.1`, and choose **Publish release**.
-3. GitHub builds every installer and adds them to that release. This takes several minutes.
+Every change pushed to `main` becomes a new release by itself, numbered in order: 0.5.0, 0.5.1, 0.5.2. GitHub builds the apps, checks that they open, save and update on Mac, Windows and Linux, and then puts them on the Releases page. If a check fails, nothing is released. It takes about 10 minutes.
 
-Every change to the app also makes a test build. Open the **Actions** tab and choose the newest **Installers** run. The files are at the bottom.
+Before pushing, raise `version` in `desktop/package.json` and describe the change in `src/news.js`, so **What's new** can show it. If the number was not raised, the last part goes up by one.
 
 ## Work on the app
 
