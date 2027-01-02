@@ -5,6 +5,7 @@ import { align } from './match.js';
 import * as C from './color.js';
 import { tidy, prune } from './shapes.js';
 import { FX, GROUPS, SR, buffer, decode, findSound, got, heard, lasts, wav, schedule, shape, STEP } from './sound.js';
+import { TOPICS } from './help.js';
 import { cam, LS, toy } from './camera.js';
 
 const $ = id => document.getElementById(id), stage = $('stage'), sg = stage.getContext('2d', { alpha: false });
@@ -14,7 +15,7 @@ function h(tag, props, ...kids) {
   for (const k in props) { const v = props[k]; if (v == null) continue; if (k in e && k !== 'list' && !k.startsWith('aria')) e[k] = v; else e.setAttribute(k, v); }
   e.append(...kids.flat().filter(k => k != null && k !== false)); return e;
 }
-const PATHS = { bucket: '<path d="M10 3l9 9-7 7a2 2 0 01-3 0l-6-6a2 2 0 010-3z"/><path d="M3 12h16M8 5L6 3"/><path d="M21 16c1 2 1 4 0 4s-1-2 0-4z"/>', flag: '<path d="M6 21V4h12l-3 4 3 4H6"/>', camera: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l2-3h4l2 3"/><circle cx="12" cy="13" r="4"/>', play: '<path d="M7 4l13 8-13 8z" fill="currentColor"/>', stop: '<rect x="6" y="6" width="12" height="12" fill="currentColor"/>', title: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 9h8M12 9v6"/>', pen: '<path d="M4 20l1-5L16 4l4 4L9 19z"/>', screen: '<rect x="3" y="4" width="18" height="13" rx="1"/><path d="M8 21l2-4M16 21l-2-4M7 14l4-5 3 3 2-2 2 4"/>', star: '<path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/>', dropper: '<path d="M4 20l1-4 9-9 3 3-9 9z"/><path d="M13 6l5 5M15 8l3-3a2 2 0 013 3l-3 3"/>', undo: '<path d="M9 5L4 10l5 5"/><path d="M4 10h10a5 5 0 010 10h-3"/>', redo: '<path d="M15 5l5 5-5 5"/><path d="M20 10H10a5 5 0 000 10h3"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>', left: '<path d="M14 5l-7 7 7 7"/>', right: '<path d="M10 5l7 7-7 7"/>', film: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M8 5v14M16 5v14M3 12h5M16 12h5"/>', folder: '<path d="M3 6h6l2 3h10v11H3z"/>', loop: '<path d="M17 2l4 4-4 4"/><path d="M3 12v-2a4 4 0 014-4h14M7 22l-4-4 4-4"/><path d="M21 12v2a4 4 0 01-4 4H3"/>', more: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>', wipe: '<path d="M12 21V11"/><path d="M9 21h6"/><circle cx="12" cy="6" r="3"/><path d="M4 13l3 3M4 16l3-3M17 13l3 3M17 16l3-3"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', sound: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 010 6M19 6a8 8 0 010 12"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>', unlock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 017.5-2"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', down: '<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>' };
+const PATHS = { rub: '<path d="M14 4l6 6-9 9H7l-4-4z"/><path d="M8.500 9.500l6 6M11 20h9"/>', warn: '<path d="M12 3l10 17H2z"/><path d="M12 10v4M12 17v.1"/>', ghost: '<path d="M5 21V11a7 7 0 0114 0v10l-3-2-2 2-2-2-2 2-2-2z"/><path d="M9.500 11v1M14.500 11v1"/>', speed: '<path d="M4 18a9 9 0 1116 0"/><path d="M12 15l4-5"/>', check: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/>', select: '<path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M11 4h2M11 20h2M4 11v2M20 11v2"/>', laser: '<path d="M4 20L16 8"/><path d="M19 2v3M22 5h-3M15 3l1 2M21 9l-2-1"/>', mouse: '<rect x="6" y="3" width="12" height="18" rx="6"/><path d="M12 7v4"/>', name: '<path d="M9 5h6M9 19h6M12 5v14"/>', keys: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h1M10 10h1M14 10h1M18 10h0M7 14h10"/>', bucket: '<path d="M10 3l9 9-7 7a2 2 0 01-3 0l-6-6a2 2 0 010-3z"/><path d="M3 12h16M8 5L6 3"/><path d="M21 16c1 2 1 4 0 4s-1-2 0-4z"/>', flag: '<path d="M6 21V4h12l-3 4 3 4H6"/>', camera: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l2-3h4l2 3"/><circle cx="12" cy="13" r="4"/>', play: '<path d="M7 4l13 8-13 8z" fill="currentColor"/>', stop: '<rect x="6" y="6" width="12" height="12" fill="currentColor"/>', title: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 9h8M12 9v6"/>', pen: '<path d="M4 20l1-5L16 4l4 4L9 19z"/>', screen: '<rect x="3" y="4" width="18" height="13" rx="1"/><path d="M8 21l2-4M16 21l-2-4M7 14l4-5 3 3 2-2 2 4"/>', star: '<path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2-5.6-3.1-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/>', dropper: '<path d="M4 20l1-4 9-9 3 3-9 9z"/><path d="M13 6l5 5M15 8l3-3a2 2 0 013 3l-3 3"/>', undo: '<path d="M9 5L4 10l5 5"/><path d="M4 10h10a5 5 0 010 10h-3"/>', redo: '<path d="M15 5l5 5-5 5"/><path d="M20 10H10a5 5 0 000 10h3"/>', trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/>', left: '<path d="M14 5l-7 7 7 7"/>', right: '<path d="M10 5l7 7-7 7"/>', film: '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M8 5v14M16 5v14M3 12h5M16 12h5"/>', folder: '<path d="M3 6h6l2 3h10v11H3z"/>', loop: '<path d="M17 2l4 4-4 4"/><path d="M3 12v-2a4 4 0 014-4h14M7 22l-4-4 4-4"/><path d="M21 12v2a4 4 0 01-4 4H3"/>', more: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>', wipe: '<path d="M12 21V11"/><path d="M9 21h6"/><circle cx="12" cy="6" r="3"/><path d="M4 13l3 3M4 16l3-3M17 13l3 3M17 16l3-3"/>', plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', sound: '<path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16 9a4 4 0 010 6M19 6a8 8 0 010 12"/>', mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/>', unlock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 017.5-2"/>', lock: '<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>', down: '<path d="M12 4v11M7 11l5 5 5-5M4 20h16"/>' };
 const ic = n => { const s = document.createElement('span'); s.innerHTML = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${PATHS[n]}</svg>`; return s.firstChild; };
 const btn = (label, onclick, icon, props) => h('button', { type: 'button', onclick, ...props }, icon && ic(icon), h('span', {}, label));
 const set = (id, icon, label) => $(id).replaceChildren(ic(icon), h('span', { className: 'l' }, label));
@@ -166,7 +167,7 @@ let tintC; function tint(W, H, f) { tintC = tintC && tintC.width === W && tintC.
 let remC, inkC;
 function pageGhost(W, H, f, list) {
   if (!LS_.ghost) return; const i = p.frames.indexOf(f); if (!remC || remC.width !== W || remC.height !== H) { remC = P.canvas(W, H); inkC = P.canvas(W, H); }
-  const g = remC.getContext('2d'), k = inkC.getContext('2d'); k.clearRect(0, 0, W, H); P.strokes(k, list, W, H); for (let x = 0; x < 7; x++) k.drawImage(inkC, 0, 0); // makes the soft edges of the lines count fully
+  const g = remC.getContext('2d'), k = inkC.getContext('2d'); k.clearRect(0, 0, W, H); P.strokes(k, P.solid(list), W, H); for (let x = 0; x < 7; x++) k.drawImage(inkC, 0, 0); // makes the soft edges of the lines count fully
   for (let n = LS_.carry ? 1 : +LS_.ghostN; n > 0; n--) {
     const q = p.frames[i - n]; if (!q || q.kind !== 'page') continue; g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); P.strokes(g, q.strokes, W, H);
     g.globalCompositeOperation = 'destination-out'; g.drawImage(inkC, 0, 0);
@@ -178,11 +179,12 @@ function pageGhost(W, H, f, list) {
 function stampLeft(W, H, list) {
   const own = list.slice(list.map(s => s.t).lastIndexOf('page') + 1), st = own.filter(s => s.t === 'stamp'); if (!LS_.ghost || !st.length || !own.some(s => s.t === 'erase')) return;
   if (!remC || remC.width !== W || remC.height !== H) { remC = P.canvas(W, H); inkC = P.canvas(W, H); }
-  const g = remC.getContext('2d'), k = inkC.getContext('2d'); k.clearRect(0, 0, W, H); P.strokes(k, list, W, H); for (let x = 0; x < 7; x++) k.drawImage(inkC, 0, 0);
+  const g = remC.getContext('2d'), k = inkC.getContext('2d'); k.clearRect(0, 0, W, H); P.strokes(k, P.solid(list), W, H); for (let x = 0; x < 7; x++) k.drawImage(inkC, 0, 0);
   g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); P.strokes(g, st, W, H); g.globalCompositeOperation = 'destination-out'; g.drawImage(inkC, 0, 0); sg.globalAlpha = LS_.ghost / 100; sg.drawImage(remC, 0, 0); sg.globalAlpha = 1;
 }
 // The chosen sticker follows the pointer until it is placed.
-const stampOf = (x, y) => { const d = P.art.get(drawing.id); return d && { t: 'stamp', id: d.id, s: +(P.artSize(d) * drawing.scale / 100).toFixed(5), ...(drawing.turn ? { r: drawing.turn } : {}), p: [x, y] }; };
+const seeThrough = () => { const v = drawing.clear[drawing.t] / 100; return v < 1 ? { al: v } : {}; };
+const stampOf = (x, y) => { const d = P.art.get(drawing.id); return d && { t: 'stamp', id: d.id, s: +(P.artSize(d) * drawing.scale / 100).toFixed(5), ...(drawing.turn ? { r: drawing.turn } : {}), ...seeThrough(), p: [x, y] }; };
 // Size and turn of the sticker under the pointer. Works before it is placed and while the button is held down.
 const aiming = () => !stk && !playing && drawing.t === 'stamp' && !!drawing.hover && canDraw(cur()) && P.art.has(drawing.id);
 function aim(scale, turn) {
@@ -212,7 +214,7 @@ function fill(f) {
 }
 function trace(W, H, f) { // never over this picture's own drawing, so its colors stay true
   const q = p.frames[p.frames.indexOf(f) - 1]; if (!q || !q.strokes || !q.strokes.length) return; if (!remC || remC.width !== W || remC.height !== H) { remC = P.canvas(W, H); inkC = P.canvas(W, H); }
-  const g = remC.getContext('2d'), k = inkC.getContext('2d'); k.clearRect(0, 0, W, H); P.strokes(k, drawing.cur ? [...(f.strokes || []), drawing.cur] : f.strokes, W, H); for (let x = 0; x < 7; x++) k.drawImage(inkC, 0, 0);
+  const g = remC.getContext('2d'), k = inkC.getContext('2d'); k.clearRect(0, 0, W, H); P.strokes(k, P.solid(drawing.cur ? [...(f.strokes || []), drawing.cur] : f.strokes), W, H); for (let x = 0; x < 7; x++) k.drawImage(inkC, 0, 0);
   g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, W, H); P.strokes(g, q.strokes, W, H); g.globalCompositeOperation = 'destination-out'; g.drawImage(inkC, 0, 0); sg.globalAlpha = .28; sg.drawImage(remC, 0, 0); sg.globalAlpha = 1;
 }
 
@@ -656,15 +658,24 @@ function stickerUI() {
     btn('Make a sticker', () => openSticker(null), 'plus', { className: shelf.length ? '' : 'go' }),
     at && [h('p', { className: 's' }, 'Over the picture, scroll to change the size and press the left or right arrow to turn it. Click to place it.'),
       ...[['Sticker size', 'stSize', 5, 300, D.scale, Math.round(D.scale) + '%', v => aim(v, D.turn)], ['Turn', 'stTurn', -180, 180, D.turn, D.turn + '°', v => aim(D.scale, v)]].map(([l, id, min, max, value, text, fn]) => h('label', { className: 'f' }, h('span', { className: 'val' }, l, h('b', { id: id + 'V' }, text)), h('input', { type: 'range', id, min, max, step: id === 'stSize' ? 'any' : 1, value, oninput: e => fn(+e.target.value) }))),
-      h('div', { className: 'row' }, btn('Change', () => openSticker(at), 'pen'), btn(sure === at.id ? 'Yes, delete it' : 'Delete', () => { if (sure !== at.id) { sure = at.id; return panel(); } shelf.splice(i, 1); D.id = ''; sure = ''; store.saveShelf(shelf).catch(() => { }); dirty = true; panel(); tip('Sticker deleted. Ones you already placed stay.'); }, 'trash', { className: sure === at.id ? 'go' : '' }))]].flat().filter(Boolean);
+      opacity(), h('div', { className: 'row' }, btn('Change', () => openSticker(at), 'pen'), btn(sure === at.id ? 'Yes, delete it' : 'Delete', () => { if (sure !== at.id) { sure = at.id; return panel(); } shelf.splice(i, 1); D.id = ''; sure = ''; store.saveShelf(shelf).catch(() => { }); dirty = true; panel(); tip('Sticker deleted. Ones you already placed stay.'); }, 'trash', { className: sure === at.id ? 'go' : '' }))]].flat().filter(Boolean);
 }
 const small = (w, hh, fn) => { const c = P.canvas(w, hh); fn(c.getContext('2d'), w, hh); return c; };
 
+// A slider with its number beside it. The number can be typed, and the round arrow puts the usual amount back.
+function amount(label, id, usual, unit, value, set, hint) {
+  const put = v => { v = P.clamp(Math.round(v) || 1, 1, 100); set(v); dirty = true; showAmount(id, v); if (ringAt) ringTo(ringAt); };
+  const box = h('input', { type: 'number', className: 'num', id: id + 'N', min: 1, max: 100, step: 1, value, 'aria-label': `${label}, 1 to 100`, onchange: e => { const v = parseFloat(e.target.value); put(isFinite(v) ? v : value); }, onkeydown: e => { if (e.key === 'Enter') e.target.blur(); } });
+  const back = h('button', { type: 'button', className: 'usual', id: id + 'R', title: `Back to ${usual}${unit}`, 'aria-label': `${label} back to ${usual}${unit}`, onclick: () => put(usual) }, ic('undo')); back.usual = usual; back.disabled = value === usual;
+  return h('div', { className: 'dial' }, h('div', { className: 'val' }, h('span', {}, label), h('b', {}, back, box, unit)), h('input', { type: 'range', id, min: 1, max: 100, step: 1, value, 'aria-label': label, oninput: e => put(+e.target.value) }), hint && h('p', { className: 's' }, hint));
+}
+function showAmount(id, v) { if (!$(id)) return; $(id).value = v; if ($(id + 'N')) { $(id + 'N').value = v; $(id + 'R').disabled = v === $(id + 'R').usual; } }
+const opacity = () => amount('Opacity', 'clear', 100, '%', drawing.clear[drawing.t], v => drawing.clear[drawing.t] = v);
 // The same brush options for erasing a drawing and for painting out a support.
 const brushUI = (modes, mode, size, area) => { const D = drawing; return [choose(modes, D[mode], v => D[mode] = v),
   h('b', {}, 'Brush'), choose([['round', 'Round'], ['square', 'Square']], D.shape, v => { D.shape = v; panel(); }),
-  D.shape === 'square' && h('label', { className: 'f' }, h('span', { className: 'val' }, 'Turn (scroll over the picture)', h('b', { id: 'sqV' }, D.angle + '°')), h('input', { type: 'range', id: 'sqTurn', min: -45, max: 45, step: 1, value: D.angle, oninput: e => turnSquare(+e.target.value) })),
-  field('Brush size', h('input', { type: 'range', id: size, min: 1, max: 100, value: D[size], oninput: e => D[size] = +e.target.value })),
+  D.shape === 'square' && h('label', { className: 'f' }, h('span', { className: 'val' }, tab === 'out' ? 'Turn (scroll over the picture)' : 'Turn (Shift and scroll)', h('b', { id: 'sqV' }, D.angle + '°')), h('input', { type: 'range', id: 'sqTurn', min: -45, max: 45, step: 1, value: D.angle, oninput: e => turnSquare(+e.target.value) })),
+  amount('Brush size', size, size === 'outSize' ? 30 : 25, '', D[size], v => D[size] = v, tab === 'out' && D.shape === 'square' ? 'Hold Shift and scroll to change it.' : 'Scroll over the picture to change it.'),
   field('Soft edge', h('input', { type: 'range', min: 0, max: 100, value: D.soft, oninput: e => D.soft = +e.target.value }), 'adv'),
   check(area, D.tint, v => { D.tint = v; dirty = true; })].filter(Boolean); };
 const PANELS = {
@@ -695,8 +706,8 @@ const PANELS = {
   },
   draw() {
     const f = cur(), D = drawing; if (!f) return [head('Draw'), h('p', {}, 'Take a photo first, or click one below. Then draw right on it.')]; const pg = f.kind === 'page', tools = [['pen', 'Pen'], ['laser', 'Laser'], ['fill', 'Fill'], ...(stk ? [] : [['stamp', 'Stickers']]), ['erase', 'Eraser'], ['select', 'Select']];
-    const kit = [choose(tools, D.t, v => { dropPick(); D.t = v; sure = ''; dirty = true; panel(); refresh(); }), D.t === 'select' ? pickUI() : D.t === 'stamp' ? stickerUI() : D.t === 'fill' ? [swatches(), h('p', { className: 's' }, 'Click inside a closed shape to fill it. If the color spills out, undo it and close the gap in the line.')] : D.t === 'erase' ? brushUI([['erase', 'Erase'], ['mend', 'Bring back']], 'rub', 'rubSize', 'Show erased area in red')
-      : [swatches(), field('Size', h('input', { type: 'range', min: 1, max: 100, value: D.size, oninput: e => D.size = +e.target.value })), ...smoothing()]].flat();
+    const kit = [choose(tools, D.t, v => { dropPick(); D.t = v; sure = ''; dirty = true; panel(); refresh(); }), D.t === 'select' ? pickUI() : D.t === 'stamp' ? stickerUI() : D.t === 'fill' ? [swatches(), opacity(), h('p', { className: 's' }, 'Click inside a closed shape to fill it. If the color spills out, undo it and close the gap in the line.')] : D.t === 'erase' ? brushUI([['erase', 'Erase'], ['mend', 'Bring back']], 'rub', 'rubSize', 'Show erased area in red')
+      : [swatches(), amount('Size', 'size', 25, '', D.size, v => D.size = v, 'Scroll over the picture to change it.'), opacity(), ...smoothing()]].flat();
     if (stk) return [h('h2', {}, stk.of ? 'Change sticker' : 'New sticker'), h('div', { className: 'row' }, btn('Save sticker', keepSticker, 'star', { className: 'go' }), btn('Cancel', () => { stk = null; drawing.t = 'stamp'; sheet(); tip(''); }, 'x')), ...kit, h('div', { className: 'row' }, btn('Undo', () => travel(undo, redo), 'undo'), btn('Clear drawing', () => { f.strokes = []; commit(); panel(); }, 'trash', { disabled: !f.strokes.length }))];
     return [head('Draw'), ...kit,
       pg ? [check('Page flip sound', LS_.click, v => setting('click', v)), check('New pages keep the drawing', LS_.carry, v => { setting('carry', v); dirty = true; panel(); }), field('Faded remnant of the last page', h('input', { type: 'range', min: 0, max: 90, step: 5, value: LS_.ghost, oninput: e => { setting('ghost', +e.target.value); dirty = true; } })), !LS_.carry && field('Ghost shows', ghostN, 'adv'),
@@ -752,18 +763,23 @@ const PANELS = {
   },
 };
 // ---------- Drawing and picking on the stage ----------
-const drawing = { t: 'pen', pick: 'box', c: '#e5432a', size: 25, id: '', scale: 100, turn: 0, hover: null, trace: true, cur: null, mode: 'out', rub: 'erase', rubSize: 25, outSize: 30, soft: 0, shape: 'round', angle: 0, tint: false };
+const drawing = { t: 'pen', pick: 'box', clear: { pen: 100, laser: 100, fill: 100, stamp: 100 }, c: '#e5432a', size: 25, id: '', scale: 100, turn: 0, hover: null, trace: true, cur: null, mode: 'out', rub: 'erase', rubSize: 25, outSize: 30, soft: 0, shape: 'round', angle: 0, tint: false };
 const canDraw = f => !!f && tab !== 'out' && (tab === 'draw' || f.kind === 'page');
 const rubbing = () => tab === 'out' || drawing.t === 'erase';
 const brushOf = () => rubbing() ? .008 + ((tab === 'out' ? drawing.outSize : drawing.rubSize) / 100) ** 1.6 * .3 : .004 + (drawing.size / 100) ** 1.6 * .12;
 // A ring under the pointer shows how big the brush is.
-stage.addEventListener('pointermove', e => { const r = $('ring'), on = $('wrap').className === 'draw' && !(tab !== 'out' && /stamp|fill|select/.test(drawing.t)) && !playing; r.hidden = !on; if (on) { const b = stage.getBoundingClientRect(), d = Math.max(4, brushOf() * b.height); r.className = rubbing() && drawing.shape === 'square' ? 'sq' : ''; r.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - b.left - d / 2}px;top:${e.clientY - b.top - d / 2}px;transform:rotate(${r.className ? drawing.angle : 0}deg)`; } });
+let ringAt = null; function ringTo(e) { ringAt = e; const r = $('ring'), on = $('wrap').className === 'draw' && !(tab !== 'out' && /stamp|fill|select/.test(drawing.t)) && !playing; r.hidden = !on; if (on) { const b = stage.getBoundingClientRect(), d = Math.max(4, brushOf() * b.height); r.className = rubbing() && drawing.shape === 'square' ? 'sq' : ''; r.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - b.left - d / 2}px;top:${e.clientY - b.top - d / 2}px;transform:rotate(${r.className ? drawing.angle : 0}deg)`; } }
+stage.addEventListener('pointermove', ringTo);
 // A square looks the same every quarter turn, so its angle runs from -45 to 45.
 function turnSquare(a) { drawing.angle = ((Math.round(a) + 45) % 90 + 90) % 90 - 45; if ($('sqTurn')) { $('sqTurn').value = drawing.angle; $('sqV').textContent = drawing.angle + '°'; } if ($('ring').className) $('ring').style.transform = `rotate(${drawing.angle}deg)`; }
-let scrolled = 0; // about 5 degrees a notch; a slow trackpad scroll adds up to single degrees
+// Scrolling over the picture changes the size of the pen, laser, eraser or paint-out brush: up is bigger.
+// With the square brush, Shift and scroll turns it. Paint out is the other way round: there, scrolling turns the square and Shift changes its size.
+let grown = 0, scrolled = 0; // about 5 degrees a notch; a slow trackpad scroll adds up to single degrees
 stage.addEventListener('wheel', e => {
-  if (playing || dropper || !rubbing() || drawing.shape !== 'square' || $('wrap').className !== 'draw') return; e.preventDefault(); if (drawing.cur) return; // a stroke keeps the angle it started with
-  scrolled += P.clamp(e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 100 : 1), -240, 240) * .05; const n = Math.trunc(scrolled); if (n) { scrolled -= n; turnSquare(drawing.angle + n); }
+  const out = tab === 'out'; if (playing || dropper || $('wrap').className !== 'draw' || !out && !/^(pen|laser|erase)$/.test(drawing.t)) return; e.preventDefault(); if (drawing.cur) return; // a stroke keeps the size and angle it started with
+  const d = P.clamp((e.deltaY || e.deltaX) * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 100 : 1) * (e.ctrlKey ? 8 : 1), -240, 240); // Shift makes some computers scroll sideways
+  if (rubbing() && drawing.shape === 'square' && e.shiftKey !== out) { scrolled += d * .05; const n = Math.trunc(scrolled); if (n) { scrolled -= n; turnSquare(drawing.angle + n); } return; }
+  const k = out ? 'outSize' : drawing.t === 'erase' ? 'rubSize' : 'size'; grown -= d * .04; const n = Math.trunc(grown); if (!n) return; grown -= n; drawing[k] = P.clamp(drawing[k] + n, 1, 100); showAmount(k, drawing[k]); if (ringAt) ringTo(ringAt);
 }, { passive: false });
 stage.addEventListener('pointerleave', () => { $('ring').hidden = $('loupe').hidden = true; if (drawing.hover) { drawing.hover = null; dirty = true; } });
 const spot = e => { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height].map(v => +P.clamp(v, 0, 1).toFixed(4)); };
@@ -775,10 +791,10 @@ stage.addEventListener('pointerdown', e => {
     e.preventDefault(); stage.setPointerCapture(e.pointerId); pic((f.plate || p.plate) + '~'); drawing.cur = { t: drawing.mode, s: +brushOf().toFixed(5), f: drawing.soft / 100, ...(drawing.shape === 'square' ? { q: 1, a: drawing.angle } : {}), p: [x, y] }; dirty = true;
   } else if (canDraw(f)) { tip(''); if (drawing.t === 'stamp' && !P.art.has(drawing.id)) return tip(shelf.length ? 'Choose a sticker first.' : 'Make a sticker first.');
     if (drawing.t === 'select') { e.preventDefault(); stage.setPointerCapture(e.pointerId); return startPick(e, x, y); }
-    if (drawing.t === 'fill') { e.preventDefault(); const n = (stk ? [f] : each()).filter(q => P.bucket(q.strokes = q.strokes || [], x, y, p.w / p.h, drawing.c)).length; if (n) { commit(); dirty = true; if (tab === 'draw') panel(); } return; } // every highlighted frame is filled by its own drawing
+    if (drawing.t === 'fill') { e.preventDefault(); const n = (stk ? [f] : each()).filter(q => P.bucket(q.strokes = q.strokes || [], x, y, p.w / p.h, drawing.c, drawing.clear.fill / 100)).length; if (n) { commit(); dirty = true; if (tab === 'draw') panel(); } return; } // every highlighted frame is filled by its own drawing
     e.preventDefault(); stage.setPointerCapture(e.pointerId); const D = drawing, s = brushOf();
     if (D.t === 'stamp') { p.art = p.art || {}; p.art[D.id] = P.art.get(D.id); D.cur = stampOf(x, y); return dirty = true; } // the movie keeps its own copy, so it still works if the sticker is deleted
-    D.cur = { t: D.t === 'erase' ? D.rub : D.t, s: +s.toFixed(5), p: [x, y], ...(D.t === 'erase' ? { ...(D.soft ? { f: D.soft / 100 } : {}), ...(D.shape === 'square' ? { q: 1, a: D.angle } : {}) } : { c: D.c }) }; dirty = true;
+    D.cur = { t: D.t === 'erase' ? D.rub : D.t, s: +s.toFixed(5), p: [x, y], ...(D.t === 'erase' ? { ...(D.soft ? { f: D.soft / 100 } : {}), ...(D.shape === 'square' ? { q: 1, a: D.angle } : {}) } : { c: D.c, ...seeThrough() }) }; dirty = true;
   } else if (!f && cam.practice) { stage.setPointerCapture(e.pointerId); toy.grab = [toy.x - x, toy.y - y]; }
 });
 // The color under the dropper, averaged over a few pixels so camera speckle doesn't matter.
@@ -934,6 +950,25 @@ async function moviesCard() {
   dialog([dhead('My movies'), h('div', { className: 'row' }, btn('New movie', async () => { await load(await fresh()); dlg.close(); }, 'camera', { className: 'go' }), btn('New flipbook', async () => { await load(await fresh('flip')); dlg.close(); }, 'pen'), btn('Load a project', () => pickFile('.mp4,.framebyframe,.nudge', false, fs => loadProject(fs[0])), 'folder', { title: 'Load a video that was saved with its project, or a project file' })), rows.length ? h('div', { className: 'movies' }, rows) : h('p', {}, 'No saved movies yet.'), h('p', { className: 's' }, 'Movies stay on this computer. Nothing is sent anywhere.')]);
 }
 
+// ---------- The guide ----------
+const guide_ = $('help'); let topic = '';
+const TAB_TOPIC = { camera: 'camera', title: 'titles', draw: 'draw', out: 'paint', sound: 'sound', green: 'backdrop' };
+// Opens on the topic for the tool in use. The movie underneath stays exactly as it was.
+function openHelp() {
+  if (document.querySelector('dialog[open]') || busy) return; stopPlay(); hush(); stopSpin();
+  showTopic(tab === 'draw' && drawing.t === 'stamp' || stk ? 'stickers' : tab === 'draw' && drawing.t === 'select' ? 'select' : TAB_TOPIC[tab] || topic || 'start'); guide_.showModal(); $('helpBody').focus();
+}
+function showTopic(id) {
+  topic = id; const i = Math.max(0, TOPICS.findIndex(t => t[0] === id)), [, icon, name, about, list] = TOPICS[i], put = t => t.replaceAll('{ctrl}', mac ? '⌘' : 'Ctrl'), body = $('helpBody');
+  const tile = (k, n) => h('span', { className: 'tile ' + (/^(snap|rainbow|dot|key)$/.test(k) ? k : '') }, k === 'help' ? '?' : k === 'key' ? put(n) : PATHS[k] ? ic(k) : '');
+  $('helpNav').replaceChildren(...TOPICS.map(([t, k, n]) => { const b = btn(n, () => showTopic(t), k); if (t === id) b.setAttribute('aria-current', 'page'); return b; }));
+  const go = (n, label, k) => TOPICS[n] ? btn(`${label}: ${TOPICS[n][2]}`, () => showTopic(TOPICS[n][0]), k, { className: label === 'Next' ? 'go' : '' }) : h('span', {});
+  body.replaceChildren(h('h2', {}, ic(icon), name), h('p', { className: 'about' }, about), ...list.map(x => typeof x === 'string' ? h('h3', {}, x) : x.steps ? h('ol', {}, x.steps.map(s => h('li', {}, h('span', {}, put(s))))) : x.text ? h('p', {}, put(x.text))
+    : h('div', { className: 'item' }, tile(x[0], x[1]), h('div', {}, x[0] === 'key' ? null : h('b', {}, x[1]), x[3] ? h('small', {}, 'Press More tools to see it') : null, h('p', {}, put(x[2]))))), h('div', { className: 'turn' }, go(i - 1, 'Back', 'left'), go(i + 1, 'Next', 'right')));
+  body.scrollTop = 0; const on = $('helpNav').querySelector('[aria-current]'); on && on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+$('bHelp').onclick = openHelp; $('helpX').append(ic('x')); $('helpX').onclick = () => guide_.close();
+
 // ---------- Camera messages ----------
 const HERE = __PREVIEW__ ? 'browser' : 'app';
 async function cameraDetails() {
@@ -975,9 +1010,9 @@ addEventListener('change', e => { if (e.target.tagName === 'SELECT' && !dlg.open
 let keys = false; addEventListener('pointerdown', () => keys = false, true); addEventListener('keydown', e => { if (e.key === 'Tab') keys = true; }, true);
 addEventListener('click', e => { if (!keys && e.detail && !dlg.open) { const t = e.target.closest('button,input[type=range],input[type=checkbox]'); t && t.blur(); } });
 addEventListener('keydown', e => {
-  const t = e.target; if (dlg.open || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' && !mod(e) || t.tagName === 'INPUT' && /text|number/.test(t.type)) return;
+  const t = e.target; if (dlg.open || guide_.open || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' && !mod(e) || t.tagName === 'INPUT' && /text|number/.test(t.type)) return;
   const k = e.key; if (mod(e)) { if (k.toLowerCase() === 's') { e.preventDefault(); if (!e.repeat) makeSave(); } else if (k.toLowerCase() === 'a' && !stk) { e.preventDefault(); pickAll(); } else if (k.toLowerCase() === 'z' || e.code === 'KeyZ' && !/^[a-z]$/i.test(k)) { e.preventDefault(); e.shiftKey ? travel(redo, undo) : travel(undo, redo); } else if (k.toLowerCase() === 'y') { e.preventDefault(); travel(redo, undo); } return; }
-  if (e.altKey) return; if (picked() && t.type !== 'range') { const turn = k === 'ArrowLeft' ? -1 : k === 'ArrowRight' ? 1 : 0; if (turn || /^(Escape|Delete|Backspace)$/.test(k)) { e.preventDefault(); if (e.repeat) return; if (turn) startSpin(turn, k); else if (k === 'Escape') { dropPick(); panel(); } else erasePick(); return; } }
+  if (e.altKey) return; if (k === '?') { e.preventDefault(); openHelp(); return; } if (picked() && t.type !== 'range') { const turn = k === 'ArrowLeft' ? -1 : k === 'ArrowRight' ? 1 : 0; if (turn || /^(Escape|Delete|Backspace)$/.test(k)) { e.preventDefault(); if (e.repeat) return; if (turn) startSpin(turn, k); else if (k === 'Escape') { dropPick(); panel(); } else erasePick(); return; } }
   if (stk && !/^[[\]]$/.test(k) && !(keys && /BUTTON|INPUT/.test(t.tagName))) { if (k === ' ') e.preventDefault(); return; }
   if (k === ' ' || k === 'Enter') { if (keys && /BUTTON|INPUT/.test(t.tagName)) return; e.preventDefault(); if (!e.repeat) shoot(); return; }
   if ((k === 'ArrowLeft' || k === 'ArrowRight') && !e.shiftKey && aiming()) { e.preventDefault(); if (!e.repeat) startSpin(k === 'ArrowRight' ? 1 : -1, k); return; }
@@ -985,7 +1020,7 @@ addEventListener('keydown', e => {
   const go = { ArrowLeft: () => clip() ? moveClip(-1) : e.shiftKey ? nudge(-1) : step(-1), ArrowRight: () => clip() ? moveClip(1) : e.shiftKey ? nudge(1) : step(1), Backspace: () => !e.repeat && removeFrame(), Delete: () => !e.repeat && removeFrame(), p: () => !e.repeat && play(), l: () => !e.repeat && p.frames.length && toggleLoop(), d: () => copyFrame(), Escape: () => dropper ? stopDrop() : playing ? halt() : clip() ? pickClip(null) : picks.size && select(sel), '[': () => resize(-5), ']': () => resize(5) }[k.length === 1 ? k.toLowerCase() : k];
   if (go) { e.preventDefault(); go(); }
 });
-addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); const f = [...e.dataTransfer.files], pr = f.find(x => /\.(mp4|framebyframe|nudge)$/i.test(x.name)); if (pr) { if (!playing && !stk && !busy && !dlg.open) loadProject(pr); } else if (f.some(x => /^image/.test(x.type))) importPhotos(f); else if (f.some(x => /^audio/.test(x.type)) && !playing && !stk) addFile(f.find(x => /^audio/.test(x.type))); });
+addEventListener('dragover', e => e.preventDefault()); addEventListener('drop', e => { e.preventDefault(); const f = [...e.dataTransfer.files], pr = f.find(x => /\.(mp4|framebyframe|nudge)$/i.test(x.name)); if (pr) { if (!playing && !stk && !busy && !dlg.open && !guide_.open) loadProject(pr); } else if (f.some(x => /^image/.test(x.type))) importPhotos(f); else if (f.some(x => /^audio/.test(x.type)) && !playing && !stk) addFile(f.find(x => /^audio/.test(x.type))); });
 addEventListener('beforeunload', e => { if (dead && p.frames.length) e.preventDefault(); });
 document.fonts && document.fonts.ready.then(() => { cells.forEach(li => li.sig = ''); if (p) refresh(); dirty = true; });
 

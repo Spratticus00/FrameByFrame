@@ -80,6 +80,10 @@ The eraser has the same options as Paint out: **Erase**, **Bring back**, round o
 
 Open **Draw**, then **Stickers**, then **Make a sticker**. Draw on the checkered sheet, which stays see-through, and save it. Stickers are kept for all movies and flipbooks on that computer. Before placing one, scroll to resize it and press the left or right arrow to turn it. A placed sticker can be erased like any drawing.
 
+Scroll over the picture to change the size of the pen, laser or eraser. The number beside each slider can be typed, and the round arrow puts the usual size back. **Opacity** makes the pen, laser, fill and stickers see-through. Shift and scroll turns the square eraser. In Paint out, scrolling turns the square brush and Shift and scroll changes its size.
+
+The **?** button beside the movie's name opens a full guide to every button, written for kids. Its text is in `src/help.js`.
+
 ## Moving drawings
 
 In **Draw**, choose **Select**. **Box** makes a rectangle (hold Shift for a square). **Freeform** follows your own line. Every drawing or sticker that the box or line touches, or that is inside it, is selected. The photo and the paper never are.
