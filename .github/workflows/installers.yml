@@ -38,7 +38,7 @@ jobs:
               hdiutil attach -quiet -nobrowse /tmp/usb.dmg; ls /Volumes
               for f in dist/*mac-x64.dmg dist/*older-Mac.dmg; do
                 hdiutil attach -quiet -nobrowse -mountpoint /tmp/fbf "$f"; codesign --verify --deep /tmp/fbf/FrameByFrame.app && echo "Signature is whole"
-                node check.mjs /tmp/fbf/FrameByFrame.app/Contents/MacOS/FrameByFrame /Volumes/KIDSUSB; sleep 3; hdiutil detach -force /tmp/fbf
+                for i in 1 2 3; do node check.mjs /tmp/fbf/FrameByFrame.app/Contents/MacOS/FrameByFrame /Volumes/KIDSUSB; sleep 3; done; hdiutil detach -force /tmp/fbf
               done ;;
             Windows) mkdir -p /c/usb; cmd //c "subst U: C:\\usb"; node check.mjs dist/win-unpacked/FrameByFrame.exe 'U:\' ;;
             Linux) sudo mkdir -p "/media/$USER/KIDSUSB"; sudo mount -t tmpfs -o size=20m,uid=$(id -u) tmpfs "/media/$USER/KIDSUSB"; xvfb-run -a node check.mjs dist/linux-unpacked/framebyframe "/media/$USER/KIDSUSB" --no-sandbox ;;
